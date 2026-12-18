@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>WORLD ORDER</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">WO</div>
+    <div><div class="brand">WORLD ORDER</div><div class="eyebrow">GLOBAL STRATEGY SIMULATOR</div></div>
+    <div class="top-date" id="topDate">01.01.2014</div>
+  </header>
+
+  <main>
+    <section id="setup" class="panel setup">
+      <div class="eyebrow">НОВАЯ ИГРОВАЯ ПАРТИЯ</div>
+      <h1>Создайте свой мировой порядок</h1>
+      <p class="muted">Выберите страны для двух игроков. Игра начинается 1 января 2014 года.</p>
+      <div class="form-grid">
+        <label>Игрок 1 — государство
+          <select id="country1">
+            <option value="Россия">Россия</option><option value="США">США</option>
+            <option value="Китай">Китай</option><option value="Германия">Германия</option>
+            <option value="Франция">Франция</option><option value="Великобритания">Великобритания</option>
+            <option value="Украина">Украина</option><option value="Япония">Япония</option>
+            <option value="Индия">Индия</option><option value="Бразилия">Бразилия</option>
+            <option value="Турция">Турция</option><option value="Польша">Польша</option>
+          </select>
+        </label>
+        <label>Игрок 2 — государство
+          <select id="country2">
+            <option value="США">США</option><option value="Россия">Россия</option>
+            <option value="Китай">Китай</option><option value="Германия">Германия</option>
+            <option value="Франция">Франция</option><option value="Великобритания">Великобритания</option>
+            <option value="Украина">Украина</option><option value="Япония">Япония</option>
+            <option value="Индия">Индия</option><option value="Бразилия">Бразилия</option>
+            <option value="Турция">Турция</option><option value="Польша">Польша</option>
+          </select>
+        </label>
+      </div>
+      <button class="primary" id="startGame">Создать партию</button>
+      <p class="hint">Это первый прототип интерфейса. Онлайн-мультиплеер и ИИ подключим отдельными этапами.</p>
+    </section>
+
+    <section id="game" hidden>
+      <div class="hero panel">
+        <div><div class="eyebrow">ТЕКУЩАЯ ДАТА</div><div class="game-date" id="gameDate">01.01.2014</div><div class="muted">Ход за ходом формируйте альтернативную историю.</div></div>
+        <button class="ghost" id="resetGame">Новая партия</button>
+      </div>
+
+      <div class="stats-grid">
+        <article class="stat panel"><span class="eyebrow">ИГРОК 1</span><strong id="p1Name">Россия</strong><small>Государство игрока №1</small></article>
+        <article class="stat panel"><span class="eyebrow">ИГРОК 2</span><strong id="p2Name">США</strong><small>Государство игрока №2</small></article>
+      </div>
+
+      <section class="panel">
+        <div class="section-heading"><div><div class="eyebrow">МИРОВАЯ КАРТА</div><h2>Геополитическая обстановка</h2></div><span class="pill">ДЕМО</span></div>
+        <div class="map-art" role="img" aria-label="Схематичная карта мира">
+          <div class="map-label label-na">СЕВЕРНАЯ АМЕРИКА</div><div class="map-label label-eu">ЕВРОПА</div>
+          <div class="map-label label-as">АЗИЯ</div><div class="map-label label-sa">ЮЖНАЯ АМЕРИКА</div>
+          <div class="map-label label-af">АФРИКА</div><div class="map-label label-au">ОКЕАНИЯ</div>
+          <div class="map-note">Карта пока схематичная. Подключение настоящей карты — следующий этап.</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><div><div class="eyebrow">ГОСУДАРСТВЕННЫЕ РАСПОРЯЖЕНИЯ</div><h2>Приказы правительствам</h2></div></div>
+        <div class="form-grid">
+          <label>От имени
+            <select id="orderCountry"></select>
+          </label>
+          <label>Категория
+            <select id="orderType"><option>Экономика</option><option>Внутренняя политика</option><option>Дипломатия</option><option>Наука и технологии</option><option>Оборона</option><option>Другое</option></select>
+          </label>
+        </div>
+        <label class="full-label">Текст распоряжения
+          <textarea id="orderText" rows="4" placeholder="Например: подготовить программу модернизации железных дорог и представить её правительству..."></textarea>
+        </label>
+        <button class="primary" id="addOrder">Добавить распоряжение</button>
+        <div id="orders" class="orders empty">Пока распоряжений нет.</div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><div><div class="eyebrow">ИГРОВОЕ ВРЕМЯ</div><h2>Продвижение календаря</h2></div></div>
+        <p class="muted">Выберите, сколько времени пропустить. В этой версии дата меняется локально на устройстве.</p>
+        <div class="time-options" id="timeOptions">
+          <button data-days="1" class="time-option selected">1 день</button>
+          <button data-days="3" class="time-option">3 дня</button>
+          <button data-days="5" class="time-option">5 дней</button>
+          <button data-days="7" class="time-option">1 неделя</button>
+          <button data-days="30" class="time-option">1 месяц</button>
+        </div>
+        <div class="confirm-row"><span id="timePreview">Следующая дата: 02.01.2014</span><button class="primary" id="advanceTime">Продвинуть время</button></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><div><div class="eyebrow">ЛЕТОПИСЬ</div><h2>Журнал партии</h2></div></div>
+        <div id="log" class="log"><div class="log-item"><b>01.01.2014</b><span>Партия создана. Мир ожидает первых решений.</span></div></div>
+      </section>
+      <button class="save-button" id="saveGame">Сохранить партию на этом устройстве</button>
+      <div id="toast" class="toast" aria-live="polite"></div>
+    </section>
+  </main>
+  <footer>WORLD ORDER · ПРОТОТИП 0.1 · НЕ ПОДКЛЮЧЁН К СЕТЕВОМУ ИИ</footer>
+  <script src="app.js"></script>
+</body>
+</html>
