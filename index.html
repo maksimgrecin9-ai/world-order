@@ -69,19 +69,17 @@
 
       <section class="panel">
         <div class="section-heading"><div><div class="eyebrow">ГОСУДАРСТВЕННЫЕ РАСПОРЯЖЕНИЯ</div><h2>Приказы правительствам</h2></div></div>
-        <div class="form-grid">
-          <label>От имени
+        <div class="order-author">
+          <label>От имени какого государства отдаётся приказ?
             <select id="orderCountry"></select>
           </label>
-          <label>Категория
-            <select id="orderType"><option>Экономика</option><option>Внутренняя политика</option><option>Дипломатия</option><option>Наука и технологии</option><option>Оборона</option><option>Другое</option></select>
-          </label>
         </div>
-        <label class="full-label">Текст распоряжения
-          <textarea id="orderText" rows="4" placeholder="Например: подготовить программу модернизации железных дорог и представить её правительству..."></textarea>
+        <label class="full-label">Свободный приказ
+          <textarea id="orderText" rows="5" maxlength="5000" placeholder="Пишите своими словами всё, что должно сделать ваше государство. Например: начать переговоры с соседями о торговом соглашении, одновременно подготовить программу ремонта железных дорог и представить её правительству."></textarea>
         </label>
-        <button class="primary" id="addOrder">Добавить распоряжение</button>
-        <div id="orders" class="orders empty">Пока распоряжений нет.</div>
+        <p class="ai-hint"><strong>Свободные приказы:</strong> категорию выбирать не нужно. В будущей версии ИИ сам разберёт смысл приказа, выделит отдельные действия, проверит ресурсы и обстоятельства и рассчитает последствия.</p>
+        <button class="primary" id="addOrder">Добавить приказ</button>
+        <div id="orders" class="orders empty">Пока приказов нет.</div>
       </section>
 
       <section class="panel">
@@ -105,7 +103,7 @@
       <div id="toast" class="toast" aria-live="polite"></div>
     </section>
   </main>
-  <footer>WORLD ORDER · ПРОТОТИП 0.1 · НЕ ПОДКЛЮЧЁН К СЕТЕВОМУ ИИ</footer>
+  <footer>WORLD ORDER · ПРОТОТИП 0.2 · СВОБОДНЫЙ ВВОД ПРИКАЗОВ · ИИ ЕЩЁ НЕ ПОДКЛЮЧЁН</footer>
   <script src="app.js"></script>
 </body>
 </html>
