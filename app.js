@@ -16,7 +16,10 @@ const COUNTRY_DATA = {
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const fmt=d=>`${String(d.getUTCDate()).padStart(2,'0')}.${String(d.getUTCMonth()+1).padStart(2,'0')}.${d.getUTCFullYear()}`;
 const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let state={date:new Date(Date.UTC(2014,0,1)),countries:[],nations:{},orders:[],days:1,log:[]};
+let state={date:new Date(Date.UTC(2014,0,1)),countries:[],nations:{},orders:[],days:1,log:[],selectedCountry:'Россия'};
+let worldMap=null,worldLayer=null,mapReady=false;
+const ISO_TO_COUNTRY={RUS:'Россия',USA:'США',CHN:'Китай',DEU:'Германия',FRA:'Франция',GBR:'Великобритания',UKR:'Украина',JPN:'Япония',IND:'Индия',BRA:'Бразилия',TUR:'Турция',POL:'Польша'};
+const COUNTRY_TO_ISO=Object.fromEntries(Object.entries(ISO_TO_COUNTRY).map(([iso,name])=>[name,iso]));
 
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2500)}
 function addLog(message){state.log.unshift({date:fmt(state.date),message});state.log=state.log.slice(0,150);renderLog()}
@@ -26,6 +29,44 @@ function createWorld(){
   Object.entries(COUNTRY_DATA).forEach(([name,data])=>state.nations[name]={...data,relations:{},player:state.countries.includes(name)});
   const names=Object.keys(state.nations);
   names.forEach(a=>names.forEach(b=>{if(a!==b)state.nations[a].relations[b]=0}));
+}
+function countryIso(feature){const p=feature.properties||{};return p.ISO_A3||p.ADM0_A3||p.iso_a3||p.ISO3||'';}
+function countryStyle(feature){
+  const iso=countryIso(feature),name=ISO_TO_COUNTRY[iso],isPlayer=name&&state.nations[name]?.player,isSelected=name&&state.selectedCountry===name;
+  return {color:isSelected?'#f4d27a':(isPlayer?'#8ed8ff':'#58758e'),weight:isSelected?2.8:1,opacity:.95,fillColor:isSelected?'#b98a35':(isPlayer?'#267db0':'#1c3449'),fillOpacity:isSelected?.88:(isPlayer?.78:.72)};
+}
+function selectMapCountry(name){
+  if(!state.nations[name]){toast('Эта страна пока не входит в игровой список государств.');return;}
+  state.selectedCountry=name;renderSelectedCountry();if(worldLayer)worldLayer.setStyle(countryStyle); 
+}
+function renderSelectedCountry(){
+  const name=state.selectedCountry||state.countries[0]||'Россия',n=state.nations[name];
+  const title=$('selectedCountryName'),role=$('selectedCountryRole'),stats=$('selectedCountryStats');
+  if(!title||!role||!stats)return;
+  title.textContent=name;
+  if(!n){role.textContent='Выбери страну на карте';stats.innerHTML='';return;}
+  role.textContent=n.player?'Государство игрока':'Управляется мировой симуляцией';
+  stats.innerHTML=`<span><small>ВВП</small><b>${n.gdp.toLocaleString('ru-RU')} млрд $</b></span><span><small>Бюджет</small><b>${n.budget.toLocaleString('ru-RU')} млрд $</b></span><span><small>Стабильность</small><b>${n.stability}/100</b></span><span><small>Промышленность</small><b>${n.industry}/100</b></span>`;
+}
+async function initWorldMap(){
+  const el=$('worldMap');if(!el||worldMap||!window.L)return;
+  worldMap=L.map(el,{worldCopyJump:true,minZoom:1,maxZoom:7,zoomControl:true,attributionControl:true}).setView([22,8],2);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(worldMap);
+  try{
+    const response=await fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson');
+    if(!response.ok)throw new Error('Не удалось загрузить границы стран');
+    const geo=await response.json();
+    worldLayer=L.geoJSON(geo,{style:countryStyle,onEachFeature:(feature,layer)=>{
+      const name=ISO_TO_COUNTRY[countryIso(feature)];
+      if(name){layer.bindTooltip(name,{sticky:true,direction:'auto'});layer.on('click',()=>selectMapCountry(name));}
+      else {const label=feature.properties?.ADMIN||feature.properties?.name;if(label)layer.bindTooltip(label,{sticky:true});}
+    }}).addTo(worldMap);
+    mapReady=true;$('mapLoading')?.remove();
+    renderSelectedCountry();worldMap.invalidateSize();
+  }catch(error){
+    const loading=$('mapLoading');if(loading)loading.textContent='Не удалось загрузить границы. Проверь интернет-соединение и перезапусти карту.';
+    console.warn('World map:',error);
+  }
 }
 function renderDashboard(){
   $('countryDashboard').innerHTML=Object.entries(state.nations).map(([name,n])=>`
@@ -38,47 +79,24 @@ function renderDashboard(){
   <div class="metric"><span>Военный потенциал</span><b>${n.military}/100</b></div></article>`).join('');
 }
 function renderOrders(){
-  $('orders').innerHTML=state.orders.length?state.orders.map((o,i)=>`<div class="order-item"><b>Приказ ${i+1} · ${escapeHtml(o.country)}</b><span class="order-status">${escapeHtml(o.status==='processed'?'Обработан мировым ИИ':o.result||'Ожидает обработки')}</span>${o.analysis?.category?`<small class="order-category">Направление: ${escapeHtml(o.analysis.category)}</small>`:''}<p>${escapeHtml(o.text)}</p></div>`).join(''):'<div class="empty">Пока приказов нет.</div>';
+  $('orders').innerHTML=state.orders.length?state.orders.map((o,i)=>`<div class="order-item"><b>Приказ ${i+1} · ${escapeHtml(o.country)}</b><span class="order-status">${escapeHtml(o.result||'Ожидает обработки')}</span><p>${escapeHtml(o.text)}</p></div>`).join(''):'<div class="empty">Пока приказов нет.</div>';
 }
 function render(){
   const d=fmt(state.date);$('topDate').textContent=d;$('gameDate').textContent=d;
   $('p1Name').textContent=state.countries[0];$('p2Name').textContent=state.countries[1];
   $('orderCountry').innerHTML=state.countries.map(c=>`<option>${escapeHtml(c)}</option>`).join('');
   $('timePreview').textContent=`Следующая дата: ${fmt(new Date(state.date.getTime()+state.days*86400000))}`;
-  renderDashboard();renderOrders();renderLog();
-}
-function classifyOrder(text){
-  const t = text.toLowerCase().replace(/ё/g,"е");
-  const rules = [
-    {id:"diplomacy", label:"Дипломатия", patterns:[/переговор/,/дипломат/,/посол/,/отношен/,/союз/,/соглашен/,/встреч[уа]/,/саммит/,/посредничеств/,/договориться/,/налажив/]},
-    {id:"education", label:"Образование и наука", patterns:[/образован/,/школ/,/университет/,/наук/,/исследован/,/учен/,/стипенд/,/обучен/,/технологическ.*центр/]},
-    {id:"infrastructure", label:"Инфраструктура", patterns:[/дорог/,/мост/,/порт/,/аэропорт/,/железн/,/транспорт/,/инфраструктур/,/водоснабжен/,/электросет/,/энергетическ.*сет/]},
-    {id:"economy", label:"Экономика и торговля", patterns:[/торгов/,/экспорт/,/импорт/,/предприним/,/бизнес/,/инвестиц/,/производств/,/промышлен/,/рынок/,/экономик/,/предприят/]},
-    {id:"social", label:"Социальная политика", patterns:[/пенси/,/медицин/,/больниц/,/здравоохран/,/жиль/,/социал/,/пособи/,/зарплат/,/трудоустройств/,/населен/]},
-    {id:"finance", label:"Финансы и налоги", patterns:[/налог/,/бюджет/,/расход/,/финансирован/,/субсид/,/государственн.*долг/,/денежн.*политик/,/инфляц/]},
-    {id:"public_safety", label:"Общественная безопасность", patterns:[/общественн.*безопасност/,/полици/,/спасател/,/чс\b/,/чрезвычаин/,/правопоряд/,/кибербезопасност/]},
-    {id:"environment", label:"Экология и ресурсы", patterns:[/эколог/,/загрязнен/,/лес/,/заповедник/,/климат/,/переработк/,/отход/,/водн.*ресурс/]},
-    {id:"governance", label:"Государственное управление", patterns:[/реформ/,/министерств/,/правительств/,/чиновник/,/коррупц/,/выборн/,/администрац/,/законопроект/,/законодател/]},
-    {id:"defense_policy", label:"Оборонная политика", patterns:[/оборон/,/военн/,/арм/,/безопасност/]}
-  ];
-  const matched = rules.filter(rule => rule.patterns.some(pattern => pattern.test(t)));
-  const target = Object.keys(state.nations).find(name =>
-    new RegExp(`(^|[^а-яё])${name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}([^а-яё]|$)`).test(t)
-  );
-  return {
-    category: matched.length ? matched.map(x => x.label).join(" + ") : "Требуется уточнение",
-    categoryIds: matched.map(x => x.id),
-    target: target || null,
-    confidence: matched.length > 1 ? "несколько направлений" : matched.length === 1 ? "предварительно определено" : "низкая",
-    note: matched.length
-      ? "Приказ сохранён без изменения показателей. Последствия будут рассчитаны после анализа мирового хода."
-      : "Приказ сохранён без изменения показателей. В запросе для ChatGPT он будет отмечен как требующий уточнения."
-  };
+  renderDashboard();renderOrders();renderLog();renderSelectedCountry();if(!worldMap&&window.L)initWorldMap();else if(worldLayer)worldLayer.setStyle(countryStyle);
 }
 function processPlayerOrder(country,text){
-  const analysis = classifyOrder(text);
-  addLog(`${country}: получен приказ («${analysis.category}»). Показатели пока не изменены.`);
-  return analysis;
+  const n=state.nations[country],t=text.toLowerCase();let result='Приказ записан. Для его содержательной обработки сформируйте запрос ИИ ниже.';
+  if(/дорог|мост|порт|аэропорт|инфраструктур/.test(t)){n.gdp+=Math.max(1,Math.round(n.gdp*.002));n.budget=Math.max(0,n.budget-2);n.industry=clamp(n.industry+1,0,100);result='Локальная модель: инфраструктурная программа, бюджет −2 млрд $, промышленность +1.'}
+  else if(/образован|школ|университет|наук|исследован/.test(t)){n.budget=Math.max(0,n.budget-2);n.stability=clamp(n.stability+1,0,100);n.industry=clamp(n.industry+1,0,100);result='Локальная модель: инвестиции в образование и науку, бюджет −2 млрд $, стабильность и промышленность +1.'}
+  else if(/торгов|соглашен|экспорт|импорт/.test(t)){n.gdp+=Math.max(1,Math.round(n.gdp*.003));n.budget+=1;result='Локальная модель: торговая инициатива, ВВП и бюджет немного увеличены.'}
+  else if(/налог|бюджет|расход|финансирован/.test(t)){n.budget=Math.max(0,n.budget-2);n.stability=clamp(n.stability+1,0,100);result='Локальная модель: бюджетное решение, расходы −2 млрд $, стабильность +1.'}
+  else if(/арм|оборон|безопасност|военн/.test(t)){n.budget=Math.max(0,n.budget-2);n.military=clamp(n.military+1,0,100);result='Локальная модель: оборонная программа, бюджет −2 млрд $, военный потенциал +1.'}
+  else if(/переговор|дипломат|посол|отношен/.test(t)){n.stability=clamp(n.stability+1,0,100);result='Локальная модель: дипломатическая инициатива, стабильность +1.'}
+  addLog(`${country}: ${result}`);return result;
 }
 function runWorldAI(months){
   const names=Object.keys(state.nations);
@@ -91,26 +109,17 @@ function runWorldAI(months){
   });
 }
 function makeAIRequest(){
-  const pendingOrders = state.orders.filter(order => order.status !== "processed");
   const payload={
-    task:"Ты — аналитический модуль политической стратегии WORLD ORDER. Проанализируй приказы игроков, состояние стран, ресурсы, отношения и последствия. Предлагай только мирные политические, дипломатические, экономические, общественные и институциональные решения. Не описывай боевые действия, применение оружия или тактические операции.",
-    date:fmt(state.date),
-    playerCountries:state.countries,
-    nations:state.nations,
-    pendingOrders:pendingOrders.map(o=>({
-      country:o.country,
-      text:o.text,
-      preliminaryCategory:o.analysis?.category || "не определена",
-      possibleTarget:o.analysis?.target || null
-    })),
-    recentLog:state.log.slice(0,20),
+    task:"Проанализируй ход в политической стратегии WORLD ORDER. Учитывай интересы стран, ресурсы, отношения и последствия. Предлагай только мирные политические, дипломатические, экономические и общественные решения. Не описывай реальные боевые действия.",
+    date:fmt(state.date),playerCountries:state.countries,
+    nations:state.nations,orders:state.orders.slice(-12),recentLog:state.log.slice(0,20),
     responseFormat:{
       summary:"Краткий разбор ситуации на русском",
       changes:[{country:"Название страны",gdp:0,budget:0,stability:0,industry:0,military:0,relations:{"Другая страна":0}}],
       events:["Короткое событие для игрового журнала"],
       decisions:[{country:"Страна",text:"Что решила страна"}]
     },
-    rules:"Верни ТОЛЬКО JSON без markdown. В changes указывай именно изменения показателей (дельты), а не новые значения. Для отношений указывай дельты от -10 до 10. Для gdp и budget — разумные дельты в млрд долларов. Для stability, industry и military — дельты от -5 до 5. Не добавляй страны, которых нет в nations. Не меняй показатели игрока без соответствующего приказа из pendingOrders. Не выдумывай, что приказ выполнен мгновенно: учитывай срок, стоимость, доступные ресурсы, политические ограничения и возможные компромиссы. Не добавляй неизвестные поля. Любые решения по безопасности описывай только на общем политическом и гражданском уровне, без оперативных или боевых подробностей."
+    rules:"Верни ТОЛЬКО JSON без markdown. В changes указывай именно изменения показателей (дельты), а не новые значения. Для отношений указывай дельты от -10 до 10. Для gdp и budget — разумные дельты в млрд долларов. Для stability, industry и military — дельты от -5 до 5. Не добавляй страны, которых нет в nations. Не меняй показатели игрока без прямого приказа. Не добавляй неизвестные поля."
   };
   return JSON.stringify(payload,null,2);
 }
@@ -141,21 +150,19 @@ function applyAIResponse(){
   (Array.isArray(data.events)?data.events:[]).slice(0,12).forEach(e=>addLog(`Событие ИИ: ${String(e).slice(0,400)}`));
   (Array.isArray(data.decisions)?data.decisions:[]).slice(0,12).forEach(d=>{if(state.nations[d.country])addLog(`${d.country}: ${String(d.text||'принято решение').slice(0,400)}`)});
   if(data.summary)addLog(`Анализ ИИ: ${String(data.summary).slice(0,500)}`);
-  state.orders.forEach(order=>{if(order.status!=="processed")order.status="processed";});
-  state.orders.push({country:'Мировая симуляция',text:'Обработка хода языковой моделью',result:`Применён ответ ИИ: обновлено стран — ${applied}.`,status:"processed",createdAt:fmt(state.date)});
+  state.orders.push({country:'Мировая симуляция',text:'Обработка хода языковой моделью',result:`Применён ответ ИИ: обновлено стран — ${applied}.`,createdAt:fmt(state.date)});
   $('aiResponse').value='';render();toast(`Ответ ИИ применён. Обновлено стран: ${applied}.`);
 }
 $('startGame').addEventListener('click',()=>{
   const a=$('country1').value,b=$('country2').value;if(a===b){toast('Выберите две разные страны.');return}
-  state={date:new Date(Date.UTC(2014,0,1)),countries:[a,b],nations:{},orders:[],days:1,log:[]};
+  state={date:new Date(Date.UTC(2014,0,1)),countries:[a,b],nations:{},orders:[],days:1,log:[],selectedCountry:a};
   createWorld();$('setup').hidden=true;$('game').hidden=false;addLog(`Партия создана. ${a} и ${b} выбраны игроками. Остальные государства управляются мировой симуляцией.`);render();window.scrollTo(0,0);
 });
 $('resetGame').addEventListener('click',()=>{if(confirm('Начать новую партию? Текущее сохранение останется, если вы его сохраняли.')){$('game').hidden=true;$('setup').hidden=false}});
 $('addOrder').addEventListener('click',()=>{
   const text=$('orderText').value.trim();if(!text){toast('Сначала напишите приказ.');return}
-  const country=$('orderCountry').value,analysis=processPlayerOrder(country,text);
-  state.orders.push({country,text,analysis,result:analysis.note,status:"pending",createdAt:fmt(state.date)});
-  $('orderText').value='';render();toast('Приказ сохранён. Показатели изменятся после анализа ИИ.');
+  const country=$('orderCountry').value,result=processPlayerOrder(country,text);
+  state.orders.push({country,text,result,createdAt:fmt(state.date)});$('orderText').value='';render();toast('Приказ записан. Теперь можно передать его ИИ.');
 });
 $('makeAIRequest').addEventListener('click',()=>{if(!state.countries.length){toast('Сначала начни партию.');return}$('aiRequest').value=makeAIRequest();$('aiRequest').focus();$('aiRequest').select();toast('Запрос сформирован. Скопируй его и отправь в ChatGPT.')});
 $('copyAIRequest').addEventListener('click',()=>{if(!$('aiRequest').value.trim())$('aiRequest').value=makeAIRequest();copyText($('aiRequest').value)});
@@ -164,10 +171,10 @@ document.querySelectorAll('.time-option').forEach(btn=>btn.addEventListener('cli
 $('advanceTime').addEventListener('click',()=>{
   const oldMonth=state.date.getUTCMonth();state.date=new Date(state.date.getTime()+state.days*86400000);
   const elapsedMonths=Math.max(1,Math.round((state.date.getTime()-Date.UTC(state.date.getUTCFullYear(),oldMonth,1))/2592000000));
-  runWorldAI(Math.min(3,elapsedMonths));addLog(`Игровое время продвинуто на ${state.days} дн. Приказы, ожидающие анализа, сохранены для мирового ИИ.`);render();toast('Дата обновлена.');
+  runWorldAI(Math.min(3,elapsedMonths));addLog(`Игровое время продвинуто на ${state.days} дн. Сформируй запрос ИИ, чтобы получить более содержательный анализ хода.`);render();toast('Дата обновлена.');
 });
 $('saveGame').addEventListener('click',()=>{localStorage.setItem('worldOrderSave',JSON.stringify({...state,date:state.date.toISOString()}));toast('Партия сохранена на этом устройстве.')});
 window.addEventListener('load',()=>{
-  const saved=localStorage.getItem('worldOrderSave');if(saved)try{const s=JSON.parse(saved);if(s.countries?.length===2){state={...s,date:new Date(s.date)};if(!state.nations||!Object.keys(state.nations).length)createWorld();$('setup').hidden=true;$('game').hidden=false;render();toast('Найдено сохранение партии.')}}catch(e){console.warn('Не удалось загрузить сохранение',e)}
+  const saved=localStorage.getItem('worldOrderSave');if(saved)try{const s=JSON.parse(saved);if(s.countries?.length===2){state={...s,date:new Date(s.date),selectedCountry:s.selectedCountry||s.countries[0]};if(!state.nations||!Object.keys(state.nations).length)createWorld();$('setup').hidden=true;$('game').hidden=false;render();toast('Найдено сохранение партии.')}}catch(e){console.warn('Не удалось загрузить сохранение',e)}
 });
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));

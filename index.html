@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827"><title>WORLD ORDER</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="style-add.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
 <header class="topbar"><div class="brand-mark">WO</div><div><div class="brand">WORLD ORDER</div><div class="eyebrow">GLOBAL STRATEGY SIMULATOR</div></div><div class="top-date" id="topDate">01.01.2014</div></header>
@@ -19,7 +20,7 @@
 <option>США</option><option>Россия</option><option>Китай</option><option>Германия</option><option>Франция</option><option>Великобритания</option><option>Украина</option><option>Япония</option><option>Индия</option><option>Бразилия</option><option>Турция</option><option>Польша</option>
 </select></label></div>
 <button class="primary" id="startGame">Создать партию</button>
-<p class="hint">Прототип 0.5: свободные приказы, предварительное распознавание и ручной анализ мировым ИИ.</p>
+<p class="hint">Версия 0.6: политическая карта мира и ручной обмен данными с ChatGPT.</p>
 </section>
 <section id="game" hidden>
 <div class="hero panel"><div><div class="eyebrow">ТЕКУЩАЯ ДАТА</div><div class="game-date" id="gameDate">01.01.2014</div><div class="muted">Мир развивается даже без приказов игроков.</div></div><button class="ghost" id="resetGame">Новая партия</button></div>
@@ -27,16 +28,16 @@
 <article class="stat panel"><span class="eyebrow">ИГРОК 1</span><strong id="p1Name">Россия</strong><small>Государство игрока №1</small></article>
 <article class="stat panel"><span class="eyebrow">ИГРОК 2</span><strong id="p2Name">США</strong><small>Государство игрока №2</small></article></div>
 <section class="panel"><div class="section-heading"><div><div class="eyebrow">МИРОВАЯ КАРТА</div><h2>Геополитическая обстановка</h2></div><span class="pill">СИМУЛЯЦИЯ</span></div>
-<div class="map-art" role="img" aria-label="Схематичная карта мира"><div class="map-label label-na">СЕВЕРНАЯ АМЕРИКА</div><div class="map-label label-eu">ЕВРОПА</div><div class="map-label label-as">АЗИЯ</div><div class="map-label label-sa">ЮЖНАЯ АМЕРИКА</div><div class="map-label label-af">АФРИКА</div><div class="map-label label-au">ОКЕАНИЯ</div><div class="map-note">Схематичная карта. Географические границы добавим отдельным этапом.</div></div></section>
+<div class="map-toolbar"><span class="map-legend"><i class="legend-dot player-dot"></i> Страны игроков</span><span class="map-legend"><i class="legend-dot world-dot"></i> Остальные государства</span><span class="map-hint">Нажми на страну, чтобы открыть её показатели</span></div><div id="worldMap" class="world-map" role="application" aria-label="Интерактивная политическая карта мира"><div class="map-loading" id="mapLoading">Загрузка политической карты…</div></div><div class="map-country-info" id="mapCountryInfo"><div><div class="eyebrow">ВЫБРАННОЕ ГОСУДАРСТВО</div><strong id="selectedCountryName">Россия</strong><span id="selectedCountryRole">Выбери страну на карте</span></div><div class="map-info-stats" id="selectedCountryStats"></div></div></section>
 <section class="panel"><div class="section-heading"><div><div class="eyebrow">СОСТОЯНИЕ МИРА</div><h2>Государства и показатели</h2></div></div>
 <p class="muted small">Показатели условные, игровые. Они нужны для симуляции и не являются точной исторической статистикой.</p><div id="countryDashboard" class="country-grid"></div></section>
 <section class="panel"><div class="section-heading"><div><div class="eyebrow">ГОСУДАРСТВЕННЫЕ РАСПОРЯЖЕНИЯ</div><h2>Приказы правительствам</h2></div></div>
 <div class="order-author"><label>От имени какого государства отдаётся приказ?<select id="orderCountry"></select></label></div>
 <label class="full-label">Свободный приказ<textarea id="orderText" rows="5" maxlength="5000" placeholder="Напишите, что должно сделать государство. Например: увеличить финансирование железных дорог и начать переговоры о торговом соглашении."></textarea></label>
-<p class="ai-hint"><strong>Приказы:</strong> сохраняются без мгновенного изменения показателей. Игра предварительно определяет направление, а последствия рассчитываются после анализа мировым ИИ в следующем блоке.</p>
+<p class="ai-hint"><strong>Приказы:</strong> записываются в журнал. Чтобы получить полноценный разбор смысла и последствий, передай состояние мира языковому ИИ в следующем блоке.</p>
 <button class="primary" id="addOrder">Добавить приказ</button><div id="orders" class="orders empty">Пока приказов нет.</div></section>
 <section class="panel ai-bridge">
-<div class="section-heading"><div><div class="eyebrow">РУЧНОЙ АНАЛИЗ В CHATGPT</div><h2>Мировой ИИ</h2></div><span class="pill">ТЕСТ</span></div>
+<div class="section-heading"><div><div class="eyebrow">РУЧНОЕ ПОДКЛЮЧЕНИЕ CHATGPT</div><h2>Мировой ИИ</h2></div><span class="pill">ТЕСТ</span></div>
 <p class="muted">Сформируй запрос — игра добавит в него дату, страны, показатели, отношения и последние события. Скопируй текст в ChatGPT, получи ответ в JSON и вставь его сюда.</p>
 <button class="primary" id="makeAIRequest">1. Сформировать запрос ИИ</button>
 <label class="full-label">Запрос для ChatGPT<textarea id="aiRequest" rows="7" placeholder="Здесь появится состояние мира и инструкция для ИИ." readonly></textarea></label>
@@ -52,5 +53,6 @@
 <section class="panel"><div class="section-heading"><div><div class="eyebrow">ЛЕТОПИСЬ</div><h2>Журнал партии</h2></div></div><div id="log" class="log"></div></section>
 <button class="save-button" id="saveGame">Сохранить партию на этом устройстве</button><div id="toast" class="toast" aria-live="polite"></div>
 </section></main>
-<footer>WORLD ORDER · ПРОТОТИП 0.5 · СВОБОДНЫЕ ПРИКАЗЫ</footer>
+<footer>WORLD ORDER · ВЕРСИЯ 0.6 · POLITICAL WORLD MAP</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="app.js"></script></body></html>

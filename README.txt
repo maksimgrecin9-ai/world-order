@@ -1,29 +1,7 @@
-WORLD ORDER — прототип 0.2
+WORLD ORDER 0.6 — POLITICAL MAP UPDATE
 
-Что уже работает:
-- создание партии с двумя разными государствами;
-- стартовая дата 01.01.2014;
-- свободный ввод приказов без выбора категории;
-- выбор государства, от имени которого отдаётся приказ;
-- сохранение приказов в журнале с пометкой, что они ожидают подключения ИИ;
-- выбор продвижения времени: 1, 3, 5, 7 или 30 дней;
-- локальное сохранение партии в браузере;
-- базовая установка как PWA при размещении на HTTPS-хостинге.
+Files: index.html, app.js, style.css, sw.js, manifest.webmanifest
 
-Что пока НЕ реализовано:
-- настоящая интерактивная карта;
-- актуальные исторические показатели стран на 01.01.2014;
-- разбор свободного текста настоящим ИИ, проверка ресурсов и расчёт последствий;
-- ИИ-симуляция и дипломатические переговоры;
-- онлайн-мультиплеер между двумя телефонами;
-- серверное хранение партий.
+The update preserves the existing game logic and manual ChatGPT JSON exchange. The world map uses Leaflet, CARTO dark map tiles, and country boundaries from the datasets/geo-countries GeoJSON repository. An internet connection is required to load the interactive map and its boundaries.
 
-Запуск:
-1. Распакуйте архив.
-2. Загрузите содержимое папки на HTTPS-хостинг статических сайтов.
-3. Откройте адрес сайта в Chrome на Android.
-4. В меню Chrome выберите «Добавить на главный экран» или «Установить приложение».
-
-Важно:
-Это интерфейсный прототип. Приказы пока только сохраняются в браузере: настоящий ИИ ещё не подключён и не выполняет их. Для этого нужен сервер и подключение языковой модели. Приложение не синхронизирует действия игроков.
-Не публикуйте секретные API-ключи в файлах приложения. Для будущего ИИ- и мультиплеерного этапов нужен сервер.
+Replace the corresponding project files with these files, commit/push the changes, wait for the site deployment, then rebuild the Android APK using the existing GitHub Actions workflow. Increase the service-worker cache version when making future updates.
