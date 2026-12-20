@@ -1,115 +1,56 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <title>WORLD ORDER</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827"><title>WORLD ORDER</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="style-add.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand-mark">WO</div>
-    <div><div class="brand">WORLD ORDER</div><div class="eyebrow">GLOBAL STRATEGY SIMULATOR</div></div>
-    <div class="top-date" id="topDate">01.01.2014</div>
-  </header>
-
-  <main>
-    <section id="setup" class="panel setup">
-      <div class="eyebrow">НОВАЯ ИГРОВАЯ ПАРТИЯ</div>
-      <h1>Создайте свой мировой порядок</h1>
-      <p class="muted">Выберите страны для двух игроков. Игра начинается 1 января 2014 года.</p>
-      <div class="form-grid">
-        <label>Игрок 1 — государство
-          <select id="country1">
-            <option value="Россия">Россия</option><option value="США">США</option>
-            <option value="Китай">Китай</option><option value="Германия">Германия</option>
-            <option value="Франция">Франция</option><option value="Великобритания">Великобритания</option>
-            <option value="Украина">Украина</option><option value="Япония">Япония</option>
-            <option value="Индия">Индия</option><option value="Бразилия">Бразилия</option>
-            <option value="Турция">Турция</option><option value="Польша">Польша</option>
-          </select>
-        </label>
-        <label>Игрок 2 — государство
-          <select id="country2">
-            <option value="США">США</option><option value="Россия">Россия</option>
-            <option value="Китай">Китай</option><option value="Германия">Германия</option>
-            <option value="Франция">Франция</option><option value="Великобритания">Великобритания</option>
-            <option value="Украина">Украина</option><option value="Япония">Япония</option>
-            <option value="Индия">Индия</option><option value="Бразилия">Бразилия</option>
-            <option value="Турция">Турция</option><option value="Польша">Польша</option>
-          </select>
-        </label>
-      </div>
-      <button class="primary" id="startGame">Создать партию</button>
-      <p class="hint">Прототип 0.3: мировая симуляция работает на локальной модели правил. Подключение языкового ИИ — отдельный этап.</p>
-    </section>
-
-    <section id="game" hidden>
-      <div class="hero panel">
-        <div><div class="eyebrow">ТЕКУЩАЯ ДАТА</div><div class="game-date" id="gameDate">01.01.2014</div><div class="muted">Мир развивается даже без приказов игроков.</div></div>
-        <button class="ghost" id="resetGame">Новая партия</button>
-      </div>
-
-      <div class="stats-grid">
-        <article class="stat panel"><span class="eyebrow">ИГРОК 1</span><strong id="p1Name">Россия</strong><small>Государство игрока №1</small></article>
-        <article class="stat panel"><span class="eyebrow">ИГРОК 2</span><strong id="p2Name">США</strong><small>Государство игрока №2</small></article>
-      </div>
-
-      <section class="panel">
-        <div class="section-heading"><div><div class="eyebrow">МИРОВАЯ КАРТА</div><h2>Геополитическая обстановка</h2></div><span class="pill">СИМУЛЯЦИЯ</span></div>
-        <div class="map-art" role="img" aria-label="Схематичная карта мира">
-          <div class="map-label label-na">СЕВЕРНАЯ АМЕРИКА</div><div class="map-label label-eu">ЕВРОПА</div>
-          <div class="map-label label-as">АЗИЯ</div><div class="map-label label-sa">ЮЖНАЯ АМЕРИКА</div>
-          <div class="map-label label-af">АФРИКА</div><div class="map-label label-au">ОКЕАНИЯ</div>
-          <div class="map-note">Схематичная карта. Географические границы добавим отдельным этапом.</div>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="section-heading"><div><div class="eyebrow">СОСТОЯНИЕ МИРА</div><h2>Государства и показатели</h2></div></div>
-        <p class="muted small">Показатели условные, игровые. Они нужны для работы симуляции и не являются точной исторической статистикой.</p>
-        <div id="countryDashboard" class="country-grid"></div>
-      </section>
-
-      <section class="panel">
-        <div class="section-heading"><div><div class="eyebrow">ГОСУДАРСТВЕННЫЕ РАСПОРЯЖЕНИЯ</div><h2>Приказы правительствам</h2></div></div>
-        <div class="order-author">
-          <label>От имени какого государства отдаётся приказ?
-            <select id="orderCountry"></select>
-          </label>
-        </div>
-        <label class="full-label">Свободный приказ
-          <textarea id="orderText" rows="5" maxlength="5000" placeholder="Напишите, что должно сделать государство. Например: увеличить финансирование железных дорог и начать переговоры о торговом соглашении."></textarea>
-        </label>
-        <p class="ai-hint"><strong>Обработка приказов:</strong> пока используется базовая локальная интерпретация ключевых тем. Настоящая языковая модель будет подключена через сервер на следующем этапе.</p>
-        <button class="primary" id="addOrder">Добавить приказ</button>
-        <div id="orders" class="orders empty">Пока приказов нет.</div>
-      </section>
-
-      <section class="panel">
-        <div class="section-heading"><div><div class="eyebrow">ИГРОВОЕ ВРЕМЯ</div><h2>Продвижение календаря</h2></div></div>
-        <p class="muted">При перемотке времени мировые государства принимают самостоятельные решения.</p>
-        <div class="time-options" id="timeOptions">
-          <button data-days="1" class="time-option selected">1 день</button>
-          <button data-days="3" class="time-option">3 дня</button>
-          <button data-days="5" class="time-option">5 дней</button>
-          <button data-days="7" class="time-option">1 неделя</button>
-          <button data-days="30" class="time-option">1 месяц</button>
-        </div>
-        <div class="confirm-row"><span id="timePreview">Следующая дата: 02.01.2014</span><button class="primary" id="advanceTime">Продвинуть время</button></div>
-      </section>
-
-      <section class="panel">
-        <div class="section-heading"><div><div class="eyebrow">ЛЕТОПИСЬ</div><h2>Журнал партии</h2></div></div>
-        <div id="log" class="log"></div>
-      </section>
-      <button class="save-button" id="saveGame">Сохранить партию на этом устройстве</button>
-      <div id="toast" class="toast" aria-live="polite"></div>
-    </section>
-  </main>
-  <footer>WORLD ORDER · ПРОТОТИП 0.3 · ЛОКАЛЬНАЯ МИРОВАЯ СИМУЛЯЦИЯ</footer>
-  <script src="app.js"></script>
-</body>
-</html>
+<header class="topbar"><div class="brand-mark">WO</div><div><div class="brand">WORLD ORDER</div><div class="eyebrow">GLOBAL STRATEGY SIMULATOR</div></div><div class="top-date" id="topDate">01.01.2014</div></header>
+<main>
+<section id="setup" class="panel setup">
+<div class="eyebrow">НОВАЯ ИГРОВАЯ ПАРТИЯ</div><h1>Создайте свой мировой порядок</h1>
+<p class="muted">Выберите страны для двух игроков. Игра начинается 1 января 2014 года.</p>
+<div class="form-grid">
+<label>Игрок 1 — государство<select id="country1">
+<option>Россия</option><option>США</option><option>Китай</option><option>Германия</option><option>Франция</option><option>Великобритания</option><option>Украина</option><option>Япония</option><option>Индия</option><option>Бразилия</option><option>Турция</option><option>Польша</option>
+</select></label>
+<label>Игрок 2 — государство<select id="country2">
+<option>США</option><option>Россия</option><option>Китай</option><option>Германия</option><option>Франция</option><option>Великобритания</option><option>Украина</option><option>Япония</option><option>Индия</option><option>Бразилия</option><option>Турция</option><option>Польша</option>
+</select></label></div>
+<button class="primary" id="startGame">Создать партию</button>
+<p class="hint">Прототип 0.5: свободные приказы, предварительное распознавание и ручной анализ мировым ИИ.</p>
+</section>
+<section id="game" hidden>
+<div class="hero panel"><div><div class="eyebrow">ТЕКУЩАЯ ДАТА</div><div class="game-date" id="gameDate">01.01.2014</div><div class="muted">Мир развивается даже без приказов игроков.</div></div><button class="ghost" id="resetGame">Новая партия</button></div>
+<div class="stats-grid">
+<article class="stat panel"><span class="eyebrow">ИГРОК 1</span><strong id="p1Name">Россия</strong><small>Государство игрока №1</small></article>
+<article class="stat panel"><span class="eyebrow">ИГРОК 2</span><strong id="p2Name">США</strong><small>Государство игрока №2</small></article></div>
+<section class="panel"><div class="section-heading"><div><div class="eyebrow">МИРОВАЯ КАРТА</div><h2>Геополитическая обстановка</h2></div><span class="pill">СИМУЛЯЦИЯ</span></div>
+<div class="map-art" role="img" aria-label="Схематичная карта мира"><div class="map-label label-na">СЕВЕРНАЯ АМЕРИКА</div><div class="map-label label-eu">ЕВРОПА</div><div class="map-label label-as">АЗИЯ</div><div class="map-label label-sa">ЮЖНАЯ АМЕРИКА</div><div class="map-label label-af">АФРИКА</div><div class="map-label label-au">ОКЕАНИЯ</div><div class="map-note">Схематичная карта. Географические границы добавим отдельным этапом.</div></div></section>
+<section class="panel"><div class="section-heading"><div><div class="eyebrow">СОСТОЯНИЕ МИРА</div><h2>Государства и показатели</h2></div></div>
+<p class="muted small">Показатели условные, игровые. Они нужны для симуляции и не являются точной исторической статистикой.</p><div id="countryDashboard" class="country-grid"></div></section>
+<section class="panel"><div class="section-heading"><div><div class="eyebrow">ГОСУДАРСТВЕННЫЕ РАСПОРЯЖЕНИЯ</div><h2>Приказы правительствам</h2></div></div>
+<div class="order-author"><label>От имени какого государства отдаётся приказ?<select id="orderCountry"></select></label></div>
+<label class="full-label">Свободный приказ<textarea id="orderText" rows="5" maxlength="5000" placeholder="Напишите, что должно сделать государство. Например: увеличить финансирование железных дорог и начать переговоры о торговом соглашении."></textarea></label>
+<p class="ai-hint"><strong>Приказы:</strong> сохраняются без мгновенного изменения показателей. Игра предварительно определяет направление, а последствия рассчитываются после анализа мировым ИИ в следующем блоке.</p>
+<button class="primary" id="addOrder">Добавить приказ</button><div id="orders" class="orders empty">Пока приказов нет.</div></section>
+<section class="panel ai-bridge">
+<div class="section-heading"><div><div class="eyebrow">РУЧНОЙ АНАЛИЗ В CHATGPT</div><h2>Мировой ИИ</h2></div><span class="pill">ТЕСТ</span></div>
+<p class="muted">Сформируй запрос — игра добавит в него дату, страны, показатели, отношения и последние события. Скопируй текст в ChatGPT, получи ответ в JSON и вставь его сюда.</p>
+<button class="primary" id="makeAIRequest">1. Сформировать запрос ИИ</button>
+<label class="full-label">Запрос для ChatGPT<textarea id="aiRequest" rows="7" placeholder="Здесь появится состояние мира и инструкция для ИИ." readonly></textarea></label>
+<button class="secondary" id="copyAIRequest">2. Скопировать запрос</button>
+<label class="full-label">Ответ ChatGPT<textarea id="aiResponse" rows="7" placeholder="Вставь сюда JSON-ответ ChatGPT целиком."></textarea></label>
+<button class="primary" id="applyAIResponse">3. Применить решения ИИ к миру</button>
+<p class="hint">Проверяй ответ перед применением. Игра меняет только игровые числовые показатели и отношения; текст событий добавляется в летопись.</p>
+</section>
+<section class="panel"><div class="section-heading"><div><div class="eyebrow">ИГРОВОЕ ВРЕМЯ</div><h2>Продвижение календаря</h2></div></div>
+<p class="muted">Выбери, сколько времени пропустить. После перемотки можно снова сформировать запрос ИИ.</p>
+<div class="time-options" id="timeOptions"><button data-days="1" class="time-option selected">1 день</button><button data-days="3" class="time-option">3 дня</button><button data-days="5" class="time-option">5 дней</button><button data-days="7" class="time-option">1 неделя</button><button data-days="30" class="time-option">1 месяц</button></div>
+<div class="confirm-row"><span id="timePreview">Следующая дата: 02.01.2014</span><button class="primary" id="advanceTime">Продвинуть время</button></div></section>
+<section class="panel"><div class="section-heading"><div><div class="eyebrow">ЛЕТОПИСЬ</div><h2>Журнал партии</h2></div></div><div id="log" class="log"></div></section>
+<button class="save-button" id="saveGame">Сохранить партию на этом устройстве</button><div id="toast" class="toast" aria-live="polite"></div>
+</section></main>
+<footer>WORLD ORDER · ПРОТОТИП 0.5 · СВОБОДНЫЕ ПРИКАЗЫ</footer>
+<script src="app.js"></script></body></html>

@@ -1,0 +1,9 @@
+
+/* WORLD ORDER 0.4 — AI bridge */
+.ai-bridge{border-color:#426487}
+.ai-bridge textarea{width:100%;box-sizing:border-box;background:#0a1523;color:#d9e8f5;border:1px solid #38516c;border-radius:10px;padding:12px;font:12px/1.5 monospace;resize:vertical;margin-top:8px}
+.ai-bridge .secondary{width:100%;background:#203951;color:#e0effb;border:1px solid #4b6a88;border-radius:10px;padding:13px;font-weight:700;margin:10px 0}
+.ai-bridge .primary{margin:10px 0}
+
+.order-category{display:block;color:#91a9c2;font-size:12px;margin-top:6px}
+.order-item .order-status{display:inline-block;margin-left:8px}
