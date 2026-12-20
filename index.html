@@ -20,7 +20,7 @@
 <option>США</option><option>Россия</option><option>Китай</option><option>Германия</option><option>Франция</option><option>Великобритания</option><option>Украина</option><option>Япония</option><option>Индия</option><option>Бразилия</option><option>Турция</option><option>Польша</option>
 </select></label></div>
 <button class="primary" id="startGame">Создать партию</button>
-<p class="hint">Версия 0.6: политическая карта мира и ручной обмен данными с ChatGPT.</p>
+<p class="hint">Версия 0.7: выбор страны на карте и глобальная статистика.</p>
 </section>
 <section id="game" hidden>
 <div class="hero panel"><div><div class="eyebrow">ТЕКУЩАЯ ДАТА</div><div class="game-date" id="gameDate">01.01.2014</div><div class="muted">Мир развивается даже без приказов игроков.</div></div><button class="ghost" id="resetGame">Новая партия</button></div>
@@ -31,6 +31,13 @@
 <div class="map-toolbar"><span class="map-legend"><i class="legend-dot player-dot"></i> Страны игроков</span><span class="map-legend"><i class="legend-dot world-dot"></i> Остальные государства</span><span class="map-hint">Нажми на страну, чтобы открыть её показатели</span></div><div id="worldMap" class="world-map" role="application" aria-label="Интерактивная политическая карта мира"><div class="map-loading" id="mapLoading">Загрузка политической карты…</div></div><div class="map-country-info" id="mapCountryInfo" hidden><div><div class="eyebrow">ВЫБРАННОЕ ГОСУДАРСТВО</div><strong id="selectedCountryName">Россия</strong><span id="selectedCountryRole">Выбери страну на карте</span></div><div class="map-info-stats" id="selectedCountryStats"></div></div></section>
 <section class="panel global-stats-section"><div class="section-heading"><div><div class="eyebrow">МИРОВОЙ ОБЗОР</div><h2>Глобальная статистика</h2></div><button class="secondary" id="toggleGlobalStats">Показать глобальную статистику</button></div>
 <div id="globalStatsPanel" hidden><p class="muted small">Условные игровые показатели всех государств в симуляции. Числа техники — балансные значения игры, а не точная реальная инвентаризация.</p><div id="globalStatsGrid" class="global-stats-grid"></div></div></section>
+<section class="panel military-panel">
+<div class="section-heading"><div><div class="eyebrow">ОБОРОННЫЙ ПОТЕНЦИАЛ</div><h2>Военная статистика государств</h2></div><span class="pill">ВОЕННАЯ СВОДКА</span></div>
+<p class="muted small">Игровые условные показатели. Выбери государство, чтобы посмотреть личный состав и состав вооружённых сил по категориям.</p>
+<div class="military-toolbar"><label>Государство<select id="militaryCountry"></select></label><div class="military-total"><span>Общая численность личного состава</span><strong id="militaryPersonnel">—</strong></div></div>
+<div class="military-overview" id="militaryOverview"></div>
+<div class="military-categories" id="militaryCategories"></div>
+</section>
 <section class="panel"><div class="section-heading"><div><div class="eyebrow">ГОСУДАРСТВЕННЫЕ РАСПОРЯЖЕНИЯ</div><h2>Приказы правительствам</h2></div></div>
 <div class="order-author"><label>От имени какого государства отдаётся приказ?<select id="orderCountry"></select></label></div>
 <label class="full-label">Свободный приказ<textarea id="orderText" rows="5" maxlength="5000" placeholder="Напишите, что должно сделать государство. Например: увеличить финансирование железных дорог и начать переговоры о торговом соглашении."></textarea></label>

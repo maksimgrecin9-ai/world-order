@@ -13,6 +13,24 @@ const COUNTRY_DATA = {
   "Турция": {gdp:950,budget:150,stability:61,industry:67,military:62,tanks:2500,armored:8000,aircraft:500,helicopters:350,focus:"региональная дипломатия"},
   "Польша": {gdp:540,budget:85,stability:72,industry:66,military:48,tanks:900,armored:3000,aircraft:250,helicopters:150,focus:"экономический рост и безопасность"}
 };
+const MILITARY_GROUPS = [
+  {title:'Личный состав',icon:'✦',items:[['Сухопутные войска','ground'],['Военно-воздушные силы','airForce'],['Военно-морской флот','navy'],['Резерв','reserve'],['Другие формирования','otherPersonnel']]},
+  {title:'Бронетехника',icon:'▣',items:[['Основные боевые танки','tanks'],['Лёгкие танки','lightTanks'],['БМП','ifv'],['БТР','apc'],['Бронеавтомобили','armoredCars'],['Разведывательная техника','reconVehicles'],['Инженерная бронетехника','engineeringVehicles']]},
+  {title:'Артиллерия',icon:'▤',items:[['Самоходные артиллерийские установки','spg'],['Самоходные гаубицы','spHowitzers'],['Буксируемые гаубицы','towedHowitzers'],['РСЗО','mlrs'],['Миномёты','mortars'],['Прочая артиллерия','otherArtillery']]},
+  {title:'Авиация',icon:'✈',items:[['Истребители','fighters'],['Бомбардировщики','bombers'],['Штурмовики','attackAircraft'],['Транспортные самолёты','transportAircraft'],['Разведывательные самолёты','reconAircraft'],['Ударные вертолёты','attackHelicopters'],['Транспортные вертолёты','transportHelicopters'],['Беспилотные аппараты','uav']]},
+  {title:'Военно-морской флот',icon:'≈',items:[['Авианосцы','carriers'],['Крейсеры','cruisers'],['Эсминцы','destroyers'],['Фрегаты','frigates'],['Корветы','corvettes'],['Подводные лодки','submarines'],['Десантные корабли','landingShips'],['Вспомогательные суда','supportShips']]},
+  {title:'Прочие системы',icon:'⌁',items:[['Комплексы ПВО','airDefense'],['Береговая оборона','coastalDefense'],['Военные транспортные машины','militaryTrucks'],['Логистический транспорт','logisticsVehicles']]}
+];
+function buildMilitaryStats(base){
+  const scale=Math.max(.12,base.military/80),round=(v)=>Math.max(0,Math.round(v*scale));
+  return {personnel:{ground:round(base.tanks*115),airForce:round(base.aircraft*42),navy:round(base.helicopters*13),reserve:round(base.tanks*75),otherPersonnel:round(base.tanks*9)},equipment:{
+    tanks:base.tanks,lightTanks:round(base.tanks*.06),ifv:round(base.armored*.31),apc:round(base.armored*.38),armoredCars:round(base.armored*.22),reconVehicles:round(base.armored*.035),engineeringVehicles:round(base.armored*.025),
+    spg:round(base.tanks*.16),spHowitzers:round(base.tanks*.11),towedHowitzers:round(base.tanks*.13),mlrs:round(base.tanks*.045),mortars:round(base.tanks*.19),otherArtillery:round(base.tanks*.035),
+    fighters:round(base.aircraft*.43),bombers:round(base.aircraft*.07),attackAircraft:round(base.aircraft*.12),transportAircraft:round(base.aircraft*.16),reconAircraft:round(base.aircraft*.06),attackHelicopters:round(base.helicopters*.43),transportHelicopters:round(base.helicopters*.47),uav:round(base.aircraft*.75),
+    carriers:round(base.helicopters*.001),cruisers:round(base.helicopters*.004),destroyers:round(base.helicopters*.009),frigates:round(base.helicopters*.012),corvettes:round(base.helicopters*.018),submarines:round(base.helicopters*.008),landingShips:round(base.helicopters*.01),supportShips:round(base.helicopters*.025),
+    airDefense:round(base.tanks*.08),coastalDefense:round(base.tanks*.012),militaryTrucks:round(base.armored*.42),logisticsVehicles:round(base.armored*.24)
+  }};
+}
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const fmt=d=>`${String(d.getUTCDate()).padStart(2,'0')}.${String(d.getUTCMonth()+1).padStart(2,'0')}.${d.getUTCFullYear()}`;
 const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -26,7 +44,7 @@ function addLog(message){state.log.unshift({date:fmt(state.date),message});state
 function renderLog(){$('log').innerHTML=state.log.map(x=>`<div class="log-item"><b>${escapeHtml(x.date)}</b><span>${escapeHtml(x.message)}</span></div>`).join('')||'<div class="empty">Записей пока нет.</div>'}
 function createWorld(){
   state.nations={};
-  Object.entries(COUNTRY_DATA).forEach(([name,data])=>state.nations[name]={...data,relations:{},player:state.countries.includes(name)});
+  Object.entries(COUNTRY_DATA).forEach(([name,data])=>state.nations[name]={...data,militaryStats:buildMilitaryStats(data),relations:{},player:state.countries.includes(name)});
   const names=Object.keys(state.nations);
   names.forEach(a=>names.forEach(b=>{if(a!==b)state.nations[a].relations[b]=0}));
 }
@@ -68,6 +86,23 @@ async function initWorldMap(){
     console.warn('World map:',error);
   }
 }
+function renderMilitaryStats(){
+  const select=$('militaryCountry');if(!select)return;
+  const current=select.value||state.countries[0]||Object.keys(state.nations)[0];
+  if(select.options.length!==Object.keys(state.nations).length){select.innerHTML=Object.keys(state.nations).map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');}
+  if(state.nations[current])select.value=current;
+  const name=select.value,n=state.nations[name];if(!n)return;
+  if(!n.militaryStats)n.militaryStats=buildMilitaryStats(n);
+  const personnel=n.militaryStats.personnel,equipment=n.militaryStats.equipment;
+  const total=Object.values(personnel).reduce((a,b)=>a+(Number(b)||0),0);
+  $('militaryPersonnel').textContent=total.toLocaleString('ru-RU');
+  const overview=[['Сухопутные войска',personnel.ground],['Авиационный персонал',personnel.airForce],['Морской персонал',personnel.navy],['Резерв',personnel.reserve]];
+  $('militaryOverview').innerHTML=overview.map(([label,value])=>`<div class="military-kpi"><span>${label}</span><b>${Number(value).toLocaleString('ru-RU')}</b></div>`).join('');
+  $('militaryCategories').innerHTML=MILITARY_GROUPS.map((group,index)=>{
+    const source=index===0?personnel:equipment;
+    return `<article class="military-category"><div class="military-category-head"><span class="military-category-icon">${group.icon}</span><b>${group.title}</b></div><div class="military-category-list">${group.items.map(([label,key])=>`<div class="military-row"><span>${label}</span><b>${(Number(source[key])||0).toLocaleString('ru-RU')}</b></div>`).join('')}</div></article>`;
+  }).join('');
+}
 function renderDashboard(){
   const nations=Object.values(state.nations);
   const sum=key=>nations.reduce((total,n)=>total+(Number(n[key])||0),0);
@@ -82,7 +117,7 @@ function render(){
   $('p1Name').textContent=state.countries[0];$('p2Name').textContent=state.countries[1];
   $('orderCountry').innerHTML=state.countries.map(c=>`<option>${escapeHtml(c)}</option>`).join('');
   $('timePreview').textContent=`Следующая дата: ${fmt(new Date(state.date.getTime()+state.days*86400000))}`;
-  renderDashboard();renderOrders();renderLog();renderSelectedCountry();if(!worldMap&&window.L)initWorldMap();else if(worldLayer)worldLayer.setStyle(countryStyle);
+  renderDashboard();renderMilitaryStats();renderOrders();renderLog();renderSelectedCountry();if(!worldMap&&window.L)initWorldMap();else if(worldLayer)worldLayer.setStyle(countryStyle);
 }
 function processPlayerOrder(country,text){
   const n=state.nations[country],t=text.toLowerCase();let result='Приказ записан. Для его содержательной обработки сформируйте запрос ИИ ниже.';
@@ -154,6 +189,7 @@ $('startGame').addEventListener('click',()=>{
   state={date:new Date(Date.UTC(2014,0,1)),countries:[a,b],nations:{},orders:[],days:1,log:[],selectedCountry:null};
   createWorld();$('setup').hidden=true;$('game').hidden=false;addLog(`Партия создана. ${a} и ${b} выбраны игроками. Остальные государства управляются мировой симуляцией.`);render();window.scrollTo(0,0);
 });
+$('militaryCountry').addEventListener('change',renderMilitaryStats);
 $('toggleGlobalStats').addEventListener('click',()=>{const panel=$('globalStatsPanel');panel.hidden=!panel.hidden;$('toggleGlobalStats').textContent=panel.hidden?'Показать глобальную статистику':'Скрыть глобальную статистику';});
 $('resetGame').addEventListener('click',()=>{if(confirm('Начать новую партию? Текущее сохранение останется, если вы его сохраняли.')){$('game').hidden=true;$('setup').hidden=false}});
 $('addOrder').addEventListener('click',()=>{
@@ -172,6 +208,20 @@ $('advanceTime').addEventListener('click',()=>{
 });
 $('saveGame').addEventListener('click',()=>{localStorage.setItem('worldOrderSave',JSON.stringify({...state,date:state.date.toISOString()}));toast('Партия сохранена на этом устройстве.')});
 window.addEventListener('load',()=>{
-  const saved=localStorage.getItem('worldOrderSave');if(saved)try{const s=JSON.parse(saved);if(s.countries?.length===2){state={...s,date:new Date(s.date),selectedCountry:s.selectedCountry??null};if(!state.nations||!Object.keys(state.nations).length)createWorld();else Object.entries(COUNTRY_DATA).forEach(([name,base])=>{if(state.nations[name])Object.entries(base).forEach(([k,v])=>{if(state.nations[name][k]===undefined)state.nations[name][k]=v})});$('setup').hidden=true;$('game').hidden=false;render();toast('Найдено сохранение партии.')}}catch(e){console.warn('Не удалось загрузить сохранение',e)}
+  const saved=localStorage.getItem('worldOrderSave');
+  if(saved)try{
+    const s=JSON.parse(saved);
+    if(s.countries?.length===2){
+      state={...s,date:new Date(s.date),selectedCountry:s.selectedCountry??null};
+      if(!state.nations||!Object.keys(state.nations).length)createWorld();
+      else Object.entries(COUNTRY_DATA).forEach(([name,base])=>{
+        if(state.nations[name]){
+          Object.entries(base).forEach(([k,v])=>{if(state.nations[name][k]===undefined)state.nations[name][k]=v});
+          if(!state.nations[name].militaryStats)state.nations[name].militaryStats=buildMilitaryStats(state.nations[name]);
+        }
+      });
+      $('setup').hidden=true;$('game').hidden=false;render();toast('Найдено сохранение партии.');
+    }
+  }catch(e){console.warn('Не удалось загрузить сохранение',e)}
 });
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
