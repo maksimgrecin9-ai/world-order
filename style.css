@@ -20,3 +20,14 @@ body{background:radial-gradient(ellipse at 50% -18%,#183653 0,#091321 53%,#070d1
 .country-card{background:linear-gradient(145deg,#15283d,#101d2d);border-color:#2b4259}
 button,select,textarea{transition:border-color .15s,background .15s,transform .15s}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #65b9e8;outline-offset:2px}
 @media(max-width:600px){.world-map{height:360px}.map-country-info{align-items:flex-start;flex-direction:column}.map-info-stats{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}.map-hint{width:100%;margin-left:0}.map-toolbar{gap:9px}}
+
+/* WORLD ORDER 0.7 — focused country view and global overview */
+.map-country-info[hidden],#globalStatsPanel[hidden]{display:none!important}
+.map-info-stats{grid-template-columns:repeat(4,minmax(75px,1fr))}
+.global-stats-section .section-heading{align-items:center}
+.global-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.global-stat{display:flex;flex-direction:column;gap:4px;padding:13px 14px;background:#0b1726;border:1px solid #2a4057;border-radius:11px}
+.global-stat span{font-size:11px;color:#8da8c0}
+.global-stat b{font-size:20px;color:#e3f1fc;font-variant-numeric:tabular-nums}
+.secondary{border:1px solid #38516c;border-radius:10px;padding:10px 13px;background:#1a3048;color:#d4e8f7;font:700 12px system-ui;cursor:pointer}
+@media(max-width:600px){.global-stats-section .section-heading{align-items:flex-start;flex-direction:column}.global-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.map-info-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -1,22 +1,22 @@
 const $ = id => document.getElementById(id);
 const COUNTRY_DATA = {
-  "Россия": {gdp:2100,budget:320,stability:68,industry:72,military:82,focus:"промышленность и безопасность"},
-  "США": {gdp:17400,budget:3500,stability:74,industry:78,military:96,focus:"технологии и международное влияние"},
-  "Китай": {gdp:10400,budget:1800,stability:78,industry:91,military:79,focus:"промышленность и торговля"},
-  "Германия": {gdp:3900,budget:400,stability:82,industry:88,military:48,focus:"экспорт и европейская интеграция"},
-  "Франция": {gdp:2900,budget:390,stability:73,industry:76,military:65,focus:"европейская политика и безопасность"},
-  "Великобритания": {gdp:3000,budget:420,stability:75,industry:73,military:68,focus:"торговля и внешняя политика"},
-  "Украина": {gdp:130,budget:35,stability:52,industry:58,military:43,focus:"экономическая устойчивость"},
-  "Япония": {gdp:4900,budget:800,stability:80,industry:86,military:54,focus:"технологии и торговля"},
-  "Индия": {gdp:2000,budget:260,stability:66,industry:64,military:68,focus:"развитие и региональное влияние"},
-  "Бразилия": {gdp:2400,budget:300,stability:67,industry:62,military:42,focus:"инфраструктура и региональная торговля"},
-  "Турция": {gdp:950,budget:150,stability:61,industry:67,military:62,focus:"региональная дипломатия"},
-  "Польша": {gdp:540,budget:85,stability:72,industry:66,military:48,focus:"экономический рост и безопасность"}
+  "Россия": {gdp:2100,budget:320,stability:68,industry:72,military:82,tanks:9000,armored:18000,aircraft:1400,helicopters:900,focus:"промышленность и безопасность"},
+  "США": {gdp:17400,budget:3500,stability:74,industry:78,military:96,tanks:6500,armored:39000,aircraft:13500,helicopters:5700,focus:"технологии и международное влияние"},
+  "Китай": {gdp:10400,budget:1800,stability:78,industry:91,military:79,tanks:7500,armored:9000,aircraft:2900,helicopters:800,focus:"промышленность и торговля"},
+  "Германия": {gdp:3900,budget:400,stability:82,industry:88,military:48,tanks:300,armored:5000,aircraft:400,helicopters:300,focus:"экспорт и европейская интеграция"},
+  "Франция": {gdp:2900,budget:390,stability:73,industry:76,military:65,tanks:400,armored:6000,aircraft:600,helicopters:500,focus:"европейская политика и безопасность"},
+  "Великобритания": {gdp:3000,budget:420,stability:75,industry:73,military:68,tanks:220,armored:5000,aircraft:850,helicopters:700,focus:"торговля и внешняя политика"},
+  "Украина": {gdp:130,budget:35,stability:52,industry:58,military:43,tanks:700,armored:2500,aircraft:180,helicopters:120,focus:"экономическая устойчивость"},
+  "Япония": {gdp:4900,budget:800,stability:80,industry:86,military:54,tanks:700,armored:3000,aircraft:600,helicopters:250,focus:"технологии и торговля"},
+  "Индия": {gdp:2000,budget:260,stability:66,industry:64,military:68,tanks:3500,armored:8000,aircraft:2000,helicopters:700,focus:"развитие и региональное влияние"},
+  "Бразилия": {gdp:2400,budget:300,stability:67,industry:62,military:42,tanks:200,armored:2500,aircraft:500,helicopters:300,focus:"инфраструктура и региональная торговля"},
+  "Турция": {gdp:950,budget:150,stability:61,industry:67,military:62,tanks:2500,armored:8000,aircraft:500,helicopters:350,focus:"региональная дипломатия"},
+  "Польша": {gdp:540,budget:85,stability:72,industry:66,military:48,tanks:900,armored:3000,aircraft:250,helicopters:150,focus:"экономический рост и безопасность"}
 };
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const fmt=d=>`${String(d.getUTCDate()).padStart(2,'0')}.${String(d.getUTCMonth()+1).padStart(2,'0')}.${d.getUTCFullYear()}`;
 const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let state={date:new Date(Date.UTC(2014,0,1)),countries:[],nations:{},orders:[],days:1,log:[],selectedCountry:'Россия'};
+let state={date:new Date(Date.UTC(2014,0,1)),countries:[],nations:{},orders:[],days:1,log:[],selectedCountry:null};
 let worldMap=null,worldLayer=null,mapReady=false;
 const ISO_TO_COUNTRY={RUS:'Россия',USA:'США',CHN:'Китай',DEU:'Германия',FRA:'Франция',GBR:'Великобритания',UKR:'Украина',JPN:'Япония',IND:'Индия',BRA:'Бразилия',TUR:'Турция',POL:'Польша'};
 const COUNTRY_TO_ISO=Object.fromEntries(Object.entries(ISO_TO_COUNTRY).map(([iso,name])=>[name,iso]));
@@ -40,18 +40,19 @@ function selectMapCountry(name){
   state.selectedCountry=name;renderSelectedCountry();if(worldLayer)worldLayer.setStyle(countryStyle); 
 }
 function renderSelectedCountry(){
-  const name=state.selectedCountry||state.countries[0]||'Россия',n=state.nations[name];
+  const name=state.selectedCountry,n=name?state.nations[name]:null;
   const title=$('selectedCountryName'),role=$('selectedCountryRole'),stats=$('selectedCountryStats');
   if(!title||!role||!stats)return;
-  title.textContent=name;
-  if(!n){role.textContent='Выбери страну на карте';stats.innerHTML='';return;}
+  const panel=$('mapCountryInfo');
+  if(!n){if(panel)panel.hidden=true;stats.innerHTML='';return;}
+  if(panel)panel.hidden=false;title.textContent=name;
   role.textContent=n.player?'Государство игрока':'Управляется мировой симуляцией';
-  stats.innerHTML=`<span><small>ВВП</small><b>${n.gdp.toLocaleString('ru-RU')} млрд $</b></span><span><small>Бюджет</small><b>${n.budget.toLocaleString('ru-RU')} млрд $</b></span><span><small>Стабильность</small><b>${n.stability}/100</b></span><span><small>Промышленность</small><b>${n.industry}/100</b></span>`;
+  stats.innerHTML=`<span><small>ВВП</small><b>${n.gdp.toLocaleString('ru-RU')} млрд $</b></span><span><small>Бюджет</small><b>${n.budget.toLocaleString('ru-RU')} млрд $</b></span><span><small>Стабильность</small><b>${n.stability}/100</b></span><span><small>Промышленность</small><b>${n.industry}/100</b></span><span><small>Танки</small><b>${n.tanks.toLocaleString('ru-RU')}</b></span><span><small>Бронемашины</small><b>${n.armored.toLocaleString('ru-RU')}</b></span><span><small>Самолёты</small><b>${n.aircraft.toLocaleString('ru-RU')}</b></span><span><small>Вертолёты</small><b>${n.helicopters.toLocaleString('ru-RU')}</b></span>`;
 }
 async function initWorldMap(){
   const el=$('worldMap');if(!el||worldMap||!window.L)return;
   worldMap=L.map(el,{worldCopyJump:true,minZoom:1,maxZoom:7,zoomControl:true,attributionControl:true}).setView([22,8],2);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(worldMap);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(worldMap);
   try{
     const response=await fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson');
     if(!response.ok)throw new Error('Не удалось загрузить границы стран');
@@ -59,7 +60,6 @@ async function initWorldMap(){
     worldLayer=L.geoJSON(geo,{style:countryStyle,onEachFeature:(feature,layer)=>{
       const name=ISO_TO_COUNTRY[countryIso(feature)];
       if(name){layer.bindTooltip(name,{sticky:true,direction:'auto'});layer.on('click',()=>selectMapCountry(name));}
-      else {const label=feature.properties?.ADMIN||feature.properties?.name;if(label)layer.bindTooltip(label,{sticky:true});}
     }}).addTo(worldMap);
     mapReady=true;$('mapLoading')?.remove();
     renderSelectedCountry();worldMap.invalidateSize();
@@ -69,14 +69,10 @@ async function initWorldMap(){
   }
 }
 function renderDashboard(){
-  $('countryDashboard').innerHTML=Object.entries(state.nations).map(([name,n])=>`
-  <article class="country-card"><div class="country-title"><strong>${escapeHtml(name)}</strong>${n.player?'<span class="pill">ИГРОК</span>':'<span class="npc-tag">МИРОВОЙ ИИ</span>'}</div>
-  <div class="country-focus">${escapeHtml(n.focus)}</div>
-  <div class="metric"><span>ВВП</span><b>${n.gdp.toLocaleString('ru-RU')} млрд $</b></div>
-  <div class="metric"><span>Бюджет</span><b>${n.budget.toLocaleString('ru-RU')} млрд $</b></div>
-  <div class="metric"><span>Стабильность</span><b>${n.stability}/100</b></div>
-  <div class="metric"><span>Промышленность</span><b>${n.industry}/100</b></div>
-  <div class="metric"><span>Военный потенциал</span><b>${n.military}/100</b></div></article>`).join('');
+  const nations=Object.values(state.nations);
+  const sum=key=>nations.reduce((total,n)=>total+(Number(n[key])||0),0);
+  const stats=[['Государств в симуляции',nations.length],['Суммарный ВВП',`${sum('gdp').toLocaleString('ru-RU')} млрд $`],['Государственные бюджеты',`${sum('budget').toLocaleString('ru-RU')} млрд $`],['Танки',sum('tanks').toLocaleString('ru-RU')],['Бронемашины',sum('armored').toLocaleString('ru-RU')],['Самолёты',sum('aircraft').toLocaleString('ru-RU')],['Вертолёты',sum('helicopters').toLocaleString('ru-RU')]];
+  $('globalStatsGrid').innerHTML=stats.map(([label,value])=>`<div class="global-stat"><span>${label}</span><b>${value}</b></div>`).join('');
 }
 function renderOrders(){
   $('orders').innerHTML=state.orders.length?state.orders.map((o,i)=>`<div class="order-item"><b>Приказ ${i+1} · ${escapeHtml(o.country)}</b><span class="order-status">${escapeHtml(o.result||'Ожидает обработки')}</span><p>${escapeHtml(o.text)}</p></div>`).join(''):'<div class="empty">Пока приказов нет.</div>';
@@ -155,9 +151,10 @@ function applyAIResponse(){
 }
 $('startGame').addEventListener('click',()=>{
   const a=$('country1').value,b=$('country2').value;if(a===b){toast('Выберите две разные страны.');return}
-  state={date:new Date(Date.UTC(2014,0,1)),countries:[a,b],nations:{},orders:[],days:1,log:[],selectedCountry:a};
+  state={date:new Date(Date.UTC(2014,0,1)),countries:[a,b],nations:{},orders:[],days:1,log:[],selectedCountry:null};
   createWorld();$('setup').hidden=true;$('game').hidden=false;addLog(`Партия создана. ${a} и ${b} выбраны игроками. Остальные государства управляются мировой симуляцией.`);render();window.scrollTo(0,0);
 });
+$('toggleGlobalStats').addEventListener('click',()=>{const panel=$('globalStatsPanel');panel.hidden=!panel.hidden;$('toggleGlobalStats').textContent=panel.hidden?'Показать глобальную статистику':'Скрыть глобальную статистику';});
 $('resetGame').addEventListener('click',()=>{if(confirm('Начать новую партию? Текущее сохранение останется, если вы его сохраняли.')){$('game').hidden=true;$('setup').hidden=false}});
 $('addOrder').addEventListener('click',()=>{
   const text=$('orderText').value.trim();if(!text){toast('Сначала напишите приказ.');return}
@@ -175,6 +172,6 @@ $('advanceTime').addEventListener('click',()=>{
 });
 $('saveGame').addEventListener('click',()=>{localStorage.setItem('worldOrderSave',JSON.stringify({...state,date:state.date.toISOString()}));toast('Партия сохранена на этом устройстве.')});
 window.addEventListener('load',()=>{
-  const saved=localStorage.getItem('worldOrderSave');if(saved)try{const s=JSON.parse(saved);if(s.countries?.length===2){state={...s,date:new Date(s.date),selectedCountry:s.selectedCountry||s.countries[0]};if(!state.nations||!Object.keys(state.nations).length)createWorld();$('setup').hidden=true;$('game').hidden=false;render();toast('Найдено сохранение партии.')}}catch(e){console.warn('Не удалось загрузить сохранение',e)}
+  const saved=localStorage.getItem('worldOrderSave');if(saved)try{const s=JSON.parse(saved);if(s.countries?.length===2){state={...s,date:new Date(s.date),selectedCountry:s.selectedCountry??null};if(!state.nations||!Object.keys(state.nations).length)createWorld();else Object.entries(COUNTRY_DATA).forEach(([name,base])=>{if(state.nations[name])Object.entries(base).forEach(([k,v])=>{if(state.nations[name][k]===undefined)state.nations[name][k]=v})});$('setup').hidden=true;$('game').hidden=false;render();toast('Найдено сохранение партии.')}}catch(e){console.warn('Не удалось загрузить сохранение',e)}
 });
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));

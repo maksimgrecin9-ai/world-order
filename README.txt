@@ -1,7 +1,14 @@
-WORLD ORDER 0.6 — POLITICAL MAP UPDATE
+WORLD ORDER 0.7 — MAP & GLOBAL STATISTICS UPDATE
 
 Files: index.html, app.js, style.css, sw.js, manifest.webmanifest
 
-The update preserves the existing game logic and manual ChatGPT JSON exchange. The world map uses Leaflet, CARTO dark map tiles, and country boundaries from the datasets/geo-countries GeoJSON repository. An internet connection is required to load the interactive map and its boundaries.
+Changes from 0.6:
+- Uses the CARTO dark map without place-name labels to keep seas and map tiles clean.
+- Country information stays hidden until a supported country is clicked.
+- Adds a separate button for global statistics.
+- Adds approximate gameplay totals for tanks, armored vehicles, aircraft, and helicopters, both per selected country and globally.
+- Keeps the existing orders, manual ChatGPT JSON exchange, calendar, and local saves.
 
-Replace the corresponding project files with these files, commit/push the changes, wait for the site deployment, then rebuild the Android APK using the existing GitHub Actions workflow. Increase the service-worker cache version when making future updates.
+All equipment counts are approximate gameplay values, not verified real-world inventories. The interactive map and country boundaries require an internet connection.
+
+To update the website, replace the matching project files, commit/push, and wait for deployment. To update the installed Android app, rebuild the APK with the existing GitHub Actions workflow and install the new APK over the previous version.

@@ -28,9 +28,9 @@
 <article class="stat panel"><span class="eyebrow">ИГРОК 1</span><strong id="p1Name">Россия</strong><small>Государство игрока №1</small></article>
 <article class="stat panel"><span class="eyebrow">ИГРОК 2</span><strong id="p2Name">США</strong><small>Государство игрока №2</small></article></div>
 <section class="panel"><div class="section-heading"><div><div class="eyebrow">МИРОВАЯ КАРТА</div><h2>Геополитическая обстановка</h2></div><span class="pill">СИМУЛЯЦИЯ</span></div>
-<div class="map-toolbar"><span class="map-legend"><i class="legend-dot player-dot"></i> Страны игроков</span><span class="map-legend"><i class="legend-dot world-dot"></i> Остальные государства</span><span class="map-hint">Нажми на страну, чтобы открыть её показатели</span></div><div id="worldMap" class="world-map" role="application" aria-label="Интерактивная политическая карта мира"><div class="map-loading" id="mapLoading">Загрузка политической карты…</div></div><div class="map-country-info" id="mapCountryInfo"><div><div class="eyebrow">ВЫБРАННОЕ ГОСУДАРСТВО</div><strong id="selectedCountryName">Россия</strong><span id="selectedCountryRole">Выбери страну на карте</span></div><div class="map-info-stats" id="selectedCountryStats"></div></div></section>
-<section class="panel"><div class="section-heading"><div><div class="eyebrow">СОСТОЯНИЕ МИРА</div><h2>Государства и показатели</h2></div></div>
-<p class="muted small">Показатели условные, игровые. Они нужны для симуляции и не являются точной исторической статистикой.</p><div id="countryDashboard" class="country-grid"></div></section>
+<div class="map-toolbar"><span class="map-legend"><i class="legend-dot player-dot"></i> Страны игроков</span><span class="map-legend"><i class="legend-dot world-dot"></i> Остальные государства</span><span class="map-hint">Нажми на страну, чтобы открыть её показатели</span></div><div id="worldMap" class="world-map" role="application" aria-label="Интерактивная политическая карта мира"><div class="map-loading" id="mapLoading">Загрузка политической карты…</div></div><div class="map-country-info" id="mapCountryInfo" hidden><div><div class="eyebrow">ВЫБРАННОЕ ГОСУДАРСТВО</div><strong id="selectedCountryName">Россия</strong><span id="selectedCountryRole">Выбери страну на карте</span></div><div class="map-info-stats" id="selectedCountryStats"></div></div></section>
+<section class="panel global-stats-section"><div class="section-heading"><div><div class="eyebrow">МИРОВОЙ ОБЗОР</div><h2>Глобальная статистика</h2></div><button class="secondary" id="toggleGlobalStats">Показать глобальную статистику</button></div>
+<div id="globalStatsPanel" hidden><p class="muted small">Условные игровые показатели всех государств в симуляции. Числа техники — балансные значения игры, а не точная реальная инвентаризация.</p><div id="globalStatsGrid" class="global-stats-grid"></div></div></section>
 <section class="panel"><div class="section-heading"><div><div class="eyebrow">ГОСУДАРСТВЕННЫЕ РАСПОРЯЖЕНИЯ</div><h2>Приказы правительствам</h2></div></div>
 <div class="order-author"><label>От имени какого государства отдаётся приказ?<select id="orderCountry"></select></label></div>
 <label class="full-label">Свободный приказ<textarea id="orderText" rows="5" maxlength="5000" placeholder="Напишите, что должно сделать государство. Например: увеличить финансирование железных дорог и начать переговоры о торговом соглашении."></textarea></label>
@@ -53,6 +53,6 @@
 <section class="panel"><div class="section-heading"><div><div class="eyebrow">ЛЕТОПИСЬ</div><h2>Журнал партии</h2></div></div><div id="log" class="log"></div></section>
 <button class="save-button" id="saveGame">Сохранить партию на этом устройстве</button><div id="toast" class="toast" aria-live="polite"></div>
 </section></main>
-<footer>WORLD ORDER · ВЕРСИЯ 0.6 · POLITICAL WORLD MAP</footer>
+<footer>WORLD ORDER · ВЕРСИЯ 0.7 · POLITICAL WORLD MAP</footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="app.js"></script></body></html>
