@@ -1,0 +1,8 @@
+{
+  "appId": "com.worldorder.strategy",
+  "appName": "WORLD ORDER",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
