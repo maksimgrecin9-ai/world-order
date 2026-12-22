@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101827"><title>WORLD ORDER</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
-<header class="topbar"><div class="brand-mark">WO</div><div><div class="brand">WORLD ORDER</div><div class="eyebrow">GLOBAL STRATEGY SIMULATOR</div></div><div class="top-date" id="topDate">01.01.2014</div></header>
+<header class="topbar"><div class="brand-lockup"><div class="brand-mark">WO</div><div><div class="brand">WORLD ORDER</div><div class="eyebrow">GLOBAL STRATEGY SIMULATOR</div></div></div><div class="hud-date"><span class="hud-caption">ДАТА</span><strong class="top-date" id="topDate">01.01.2014</strong></div><div class="hud-metrics" aria-label="Показатели государства"><div class="hud-metric"><span>БЮДЖЕТ</span><b id="hudBudget">—</b></div><div class="hud-metric"><span>ВВП</span><b id="hudGdp">—</b></div><div class="hud-metric"><span>ПРОМЫШЛЕННОСТЬ</span><b id="hudIndustry">—</b></div><div class="hud-metric"><span>СТАБИЛЬНОСТЬ</span><b id="hudStability">—</b></div></div></header>
+<div class="rotate-notice" id="rotateNotice"><div class="rotate-symbol">↻</div><strong>Поверните устройство</strong><span>WORLD ORDER рассчитана на горизонтальный экран.</span></div>
 <main>
 <section id="setup" class="panel setup">
 <div class="eyebrow">НОВАЯ ИГРОВАЯ ПАРТИЯ</div><h1>Создайте свой мировой порядок</h1>
@@ -20,14 +21,14 @@
 <option>США</option><option>Россия</option><option>Китай</option><option>Германия</option><option>Франция</option><option>Великобритания</option><option>Украина</option><option>Япония</option><option>Индия</option><option>Бразилия</option><option>Турция</option><option>Польша</option>
 </select></label></div>
 <button class="primary" id="startGame">Создать партию</button>
-<p class="hint">Версия 0.7: выбор страны на карте и глобальная статистика.</p>
+<p class="hint">Версия 0.8: горизонтальный интерфейс grand strategy и верхняя панель показателей.</p>
 </section>
 <section id="game" hidden>
 <div class="hero panel"><div><div class="eyebrow">ТЕКУЩАЯ ДАТА</div><div class="game-date" id="gameDate">01.01.2014</div><div class="muted">Мир развивается даже без приказов игроков.</div></div><button class="ghost" id="resetGame">Новая партия</button></div>
 <div class="stats-grid">
 <article class="stat panel"><span class="eyebrow">ИГРОК 1</span><strong id="p1Name">Россия</strong><small>Государство игрока №1</small></article>
 <article class="stat panel"><span class="eyebrow">ИГРОК 2</span><strong id="p2Name">США</strong><small>Государство игрока №2</small></article></div>
-<section class="panel"><div class="section-heading"><div><div class="eyebrow">МИРОВАЯ КАРТА</div><h2>Геополитическая обстановка</h2></div><span class="pill">СИМУЛЯЦИЯ</span></div>
+<section class="panel map-panel"><div class="section-heading"><div><div class="eyebrow">МИРОВАЯ КАРТА</div><h2>Геополитическая обстановка</h2></div><span class="pill">СИМУЛЯЦИЯ</span></div>
 <div class="map-toolbar"><span class="map-legend"><i class="legend-dot player-dot"></i> Страны игроков</span><span class="map-legend"><i class="legend-dot world-dot"></i> Остальные государства</span><span class="map-hint">Нажми на страну, чтобы открыть её показатели</span></div><div id="worldMap" class="world-map" role="application" aria-label="Интерактивная политическая карта мира"><div class="map-loading" id="mapLoading">Загрузка политической карты…</div></div><div class="map-country-info" id="mapCountryInfo" hidden><div><div class="eyebrow">ВЫБРАННОЕ ГОСУДАРСТВО</div><strong id="selectedCountryName">Россия</strong><span id="selectedCountryRole">Выбери страну на карте</span></div><div class="map-info-stats" id="selectedCountryStats"></div></div></section>
 <section class="panel global-stats-section"><div class="section-heading"><div><div class="eyebrow">МИРОВОЙ ОБЗОР</div><h2>Глобальная статистика</h2></div><button class="secondary" id="toggleGlobalStats">Показать глобальную статистику</button></div>
 <div id="globalStatsPanel" hidden><p class="muted small">Условные игровые показатели всех государств в симуляции. Числа техники — балансные значения игры, а не точная реальная инвентаризация.</p><div id="globalStatsGrid" class="global-stats-grid"></div></div></section>
@@ -60,6 +61,6 @@
 <section class="panel"><div class="section-heading"><div><div class="eyebrow">ЛЕТОПИСЬ</div><h2>Журнал партии</h2></div></div><div id="log" class="log"></div></section>
 <button class="save-button" id="saveGame">Сохранить партию на этом устройстве</button><div id="toast" class="toast" aria-live="polite"></div>
 </section></main>
-<footer>WORLD ORDER · ВЕРСИЯ 0.7 · POLITICAL WORLD MAP</footer>
+<footer>WORLD ORDER · ВЕРСИЯ 0.8 · LANDSCAPE GRAND STRATEGY</footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="app.js"></script></body></html>

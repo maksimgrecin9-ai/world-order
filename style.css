@@ -41,3 +41,27 @@ button,select,textarea{transition:border-color .15s,background .15s,transform .1
 .military-kpi{padding:12px;background:linear-gradient(145deg,#1a3048,#102034);border:1px solid #2e4963;border-radius:11px;min-width:0}.military-kpi span{display:block;color:#8da9c1;font-size:10px;letter-spacing:.5px}.military-kpi b{display:block;margin-top:3px;font-size:20px;color:#e3f2fc;font-variant-numeric:tabular-nums}
 .military-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.military-category{border:1px solid #2a435b;border-radius:12px;background:#0b1726;overflow:hidden}.military-category-head{padding:11px 13px;background:linear-gradient(90deg,#19344e,#12253a);border-bottom:1px solid #2a435b;display:flex;align-items:center;gap:9px}.military-category-icon{width:28px;height:28px;border-radius:8px;background:#244766;color:#a9def7;display:grid;place-items:center;font-size:15px}.military-category-head b{font-size:13px;letter-spacing:.3px}.military-category-list{padding:5px 13px 9px}.military-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #1e3247;font-size:12px}.military-row:last-child{border-bottom:0}.military-row span{color:#a8bdcf}.military-row b{color:#e0edf7;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:600px){.military-toolbar{grid-template-columns:1fr}.military-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.military-categories{grid-template-columns:1fr}.military-total{align-items:flex-start;flex-direction:column;gap:2px}.military-total strong{font-size:20px}}
+
+/* WORLD ORDER 0.8 — landscape grand-strategy interface */
+:root{--gold:#d8b66d;--hud-bg:#091522}
+html,body{width:100%;min-height:100%;overscroll-behavior-x:none}
+.topbar{height:66px;max-width:none;padding:7px 18px;gap:18px;display:flex;align-items:center;background:linear-gradient(180deg,#0b1928f5,#081321f2);border-bottom:1px solid #39516a}
+.brand-lockup{display:flex;align-items:center;gap:11px;flex:0 0 auto}.hud-date{display:flex;flex-direction:column;gap:0;padding:0 16px;border-left:1px solid #2c435a}.hud-caption,.hud-metric span{font-size:9px;letter-spacing:1.2px;color:#819ab1;font-weight:800}.top-date{margin:0;color:#f0d99e;font-size:17px;font-weight:850;font-variant-numeric:tabular-nums}.hud-metrics{margin-left:auto;display:flex;align-items:stretch;gap:0;height:44px;border:1px solid #30475e;border-radius:9px;overflow:hidden;background:#0b1725}.hud-metric{min-width:104px;padding:5px 11px;display:flex;flex-direction:column;justify-content:center;gap:1px;border-left:1px solid #263b50}.hud-metric:first-child{border-left:0}.hud-metric b{font-size:12px;line-height:1.3;color:#e7f1f8;font-variant-numeric:tabular-nums;white-space:nowrap}
+main{max-width:none;margin:14px auto;padding:0 14px}#game{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px;align-items:start}#game>.hero,#game>.stats-grid,#game>.save-button{grid-column:1/-1}.map-panel{min-width:0}.map-panel .world-map{height:clamp(380px,58vh,690px)}.hero{padding:12px 17px;margin-bottom:12px}.hero .game-date{font-size:27px}.stats-grid{margin-bottom:12px}.stats-grid .panel{margin:0}.panel{border-radius:12px;padding:15px;margin-bottom:12px}.section-heading h2{font-size:17px}.map-country-info{background:#0b1726}.rotate-notice{display:none}
+@media (orientation:landscape) and (min-width:700px){
+  #game{grid-template-columns:minmax(0,1fr) minmax(300px,350px);align-items:start}
+  #game>.hero,#game>.stats-grid,#game>.save-button{grid-column:1/-1}
+  #game>.map-panel{grid-column:1;grid-row:3 / span 7;position:sticky;top:78px}
+  #game>.map-panel .world-map{height:calc(100vh - 245px);min-height:300px;max-height:720px}
+  #game>.global-stats-section,#game>.military-panel,#game>section:not(.map-panel):not(.hero){grid-column:2}
+  #game>.global-stats-section{grid-row:3}#game>.military-panel{grid-row:4}
+  #game>.hero{grid-row:1}#game>.stats-grid{grid-row:2}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats-grid .stat{padding:10px 13px}.stats-grid .stat strong{font-size:17px}
+  .military-categories{grid-template-columns:1fr}.military-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .map-info-stats{grid-template-columns:repeat(4,minmax(60px,1fr))}
+  #game>.save-button{grid-row:auto}
+}
+@media (orientation:portrait) and (max-width:1000px){body.game-active{overflow:hidden}body.game-active .rotate-notice{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:30px;text-align:center;background:#081321;color:#edf4fb}body.game-active .rotate-notice strong{font-size:22px}body.game-active .rotate-notice span{color:#91a5bb;font-size:13px}.rotate-symbol{font-size:46px;color:#e0c17b;transform:rotate(90deg)}}
+@media (orientation:landscape) and (max-width:900px){.topbar{height:58px;padding:5px 10px;gap:9px}.brand-mark{width:32px;height:32px}.brand{font-size:13px;letter-spacing:1px}.eyebrow{font-size:8px}.hud-date{padding:0 9px}.top-date{font-size:14px}.hud-metric{min-width:76px;padding:4px 7px}.hud-metric span{font-size:7px}.hud-metric b{font-size:10px}main{padding:0 9px;margin:9px auto}#game{grid-template-columns:minmax(0,1fr) minmax(250px,300px);gap:0 9px}.panel{padding:11px;margin-bottom:9px}.map-panel .world-map{height:calc(100vh - 210px);min-height:230px}.hero .game-date{font-size:22px}}
+@media (max-width:600px) and (orientation:portrait){.topbar{height:60px}.hud-metrics{display:none}.hud-date{margin-left:auto}.map-panel .world-map{height:360px}}

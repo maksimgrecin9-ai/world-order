@@ -103,6 +103,20 @@ function renderMilitaryStats(){
     return `<article class="military-category"><div class="military-category-head"><span class="military-category-icon">${group.icon}</span><b>${group.title}</b></div><div class="military-category-list">${group.items.map(([label,key])=>`<div class="military-row"><span>${label}</span><b>${(Number(source[key])||0).toLocaleString('ru-RU')}</b></div>`).join('')}</div></article>`;
   }).join('');
 }
+
+function renderHud(){
+  const name=state.countries[0],n=name?state.nations[name]:null;
+  const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+  if(!n){set('hudBudget','—');set('hudGdp','—');set('hudIndustry','—');set('hudStability','—');return;}
+  set('hudBudget',`${Number(n.budget).toLocaleString('ru-RU')} млрд $`);
+  set('hudGdp',`${Number(n.gdp).toLocaleString('ru-RU')} млрд $`);
+  set('hudIndustry',`${n.industry}/100`);
+  set('hudStability',`${n.stability}/100`);
+}
+function requestLandscape(){
+  document.body.classList.add('game-active');
+  try{if(screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(error){}
+}
 function renderDashboard(){
   const nations=Object.values(state.nations);
   const sum=key=>nations.reduce((total,n)=>total+(Number(n[key])||0),0);
@@ -114,6 +128,7 @@ function renderOrders(){
 }
 function render(){
   const d=fmt(state.date);$('topDate').textContent=d;$('gameDate').textContent=d;
+  renderHud();
   $('p1Name').textContent=state.countries[0];$('p2Name').textContent=state.countries[1];
   $('orderCountry').innerHTML=state.countries.map(c=>`<option>${escapeHtml(c)}</option>`).join('');
   $('timePreview').textContent=`Следующая дата: ${fmt(new Date(state.date.getTime()+state.days*86400000))}`;
@@ -187,11 +202,11 @@ function applyAIResponse(){
 $('startGame').addEventListener('click',()=>{
   const a=$('country1').value,b=$('country2').value;if(a===b){toast('Выберите две разные страны.');return}
   state={date:new Date(Date.UTC(2014,0,1)),countries:[a,b],nations:{},orders:[],days:1,log:[],selectedCountry:null};
-  createWorld();$('setup').hidden=true;$('game').hidden=false;addLog(`Партия создана. ${a} и ${b} выбраны игроками. Остальные государства управляются мировой симуляцией.`);render();window.scrollTo(0,0);
+  createWorld();$('setup').hidden=true;$('game').hidden=false;requestLandscape();addLog(`Партия создана. ${a} и ${b} выбраны игроками. Остальные государства управляются мировой симуляцией.`);render();window.scrollTo(0,0);
 });
 $('militaryCountry').addEventListener('change',renderMilitaryStats);
 $('toggleGlobalStats').addEventListener('click',()=>{const panel=$('globalStatsPanel');panel.hidden=!panel.hidden;$('toggleGlobalStats').textContent=panel.hidden?'Показать глобальную статистику':'Скрыть глобальную статистику';});
-$('resetGame').addEventListener('click',()=>{if(confirm('Начать новую партию? Текущее сохранение останется, если вы его сохраняли.')){$('game').hidden=true;$('setup').hidden=false}});
+$('resetGame').addEventListener('click',()=>{if(confirm('Начать новую партию? Текущее сохранение останется, если вы его сохраняли.')){$('game').hidden=true;$('setup').hidden=false;document.body.classList.remove('game-active');try{screen.orientation?.unlock?.()}catch(error){}}});
 $('addOrder').addEventListener('click',()=>{
   const text=$('orderText').value.trim();if(!text){toast('Сначала напишите приказ.');return}
   const country=$('orderCountry').value,result=processPlayerOrder(country,text);
@@ -220,8 +235,9 @@ window.addEventListener('load',()=>{
           if(!state.nations[name].militaryStats)state.nations[name].militaryStats=buildMilitaryStats(state.nations[name]);
         }
       });
-      $('setup').hidden=true;$('game').hidden=false;render();toast('Найдено сохранение партии.');
+      $('setup').hidden=true;$('game').hidden=false;requestLandscape();render();toast('Найдено сохранение партии.');
     }
   }catch(e){console.warn('Не удалось загрузить сохранение',e)}
 });
+window.addEventListener('resize',()=>{if(worldMap)setTimeout(()=>worldMap.invalidateSize(),120)});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));

@@ -16,3 +16,14 @@ Changes:
 Important: military figures are illustrative gameplay estimates generated from the existing country balance values. They are not verified real-world inventories or personnel counts. The interactive map and country boundaries require an internet connection.
 
 To update the website, replace the matching project files, commit/push, and wait for deployment. To update the installed Android app, rebuild the APK with the existing GitHub Actions workflow and install the new APK over the previous version.
+
+
+WORLD ORDER 0.8 — ГОРИЗОНТАЛЬНЫЙ ИНТЕРФЕЙС
+- Игра рассчитана на горизонтальную ориентацию экрана (landscape).
+- Для установленного PWA задана ориентация landscape; при запуске партия также запрашивает блокировку ориентации, если устройство и браузер поддерживают её.
+- В портретной ориентации показывается подсказка повернуть устройство.
+- Добавлена верхняя панель показателей выбранного государства игрока №1: бюджет, ВВП, промышленность и стабильность.
+- На широком экране карта располагается в центральной/левой области, панели управления и статистики — справа.
+- Сохранены игровые системы версии 0.7: карта, выбор стран, симуляция, приказы, военная сводка, календарь и локальные сохранения.
+
+Обновление: замените файлы проекта содержимым архива WORLD_ORDER_0.8_LANDSCAPE.zip и опубликуйте обновление. Для установленного приложения обновите сборку APK через прежний GitHub Actions workflow.

@@ -3,6 +3,7 @@
   "short_name": "WORLD ORDER",
   "start_url": "./",
   "display": "standalone",
+  "orientation": "landscape",
   "background_color": "#080f1b",
   "theme_color": "#101c2c",
   "lang": "ru"
