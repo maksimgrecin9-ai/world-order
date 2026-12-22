@@ -40,6 +40,8 @@ const ISO_TO_COUNTRY={RUS:'Россия',USA:'США',CHN:'Китай',DEU:'Ге
 const COUNTRY_TO_ISO=Object.fromEntries(Object.entries(ISO_TO_COUNTRY).map(([iso,name])=>[name,iso]));
 
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2500)}
+function openDrawer(id){document.querySelectorAll('.game-drawer').forEach(el=>el.hidden=el.id!==id);document.querySelectorAll('.nav-button[data-drawer]').forEach(btn=>btn.classList.toggle('active',btn.dataset.drawer===id));const close=$('closeDrawer');if(close)close.hidden=false;setTimeout(()=>worldMap?.invalidateSize(),100)}
+function closeDrawers(){document.querySelectorAll('.game-drawer').forEach(el=>el.hidden=true);document.querySelectorAll('.nav-button[data-drawer]').forEach(btn=>btn.classList.remove('active'));const close=$('closeDrawer');if(close)close.hidden=true;setTimeout(()=>worldMap?.invalidateSize(),100)}
 function addLog(message){state.log.unshift({date:fmt(state.date),message});state.log=state.log.slice(0,150);renderLog()}
 function renderLog(){$('log').innerHTML=state.log.map(x=>`<div class="log-item"><b>${escapeHtml(x.date)}</b><span>${escapeHtml(x.message)}</span></div>`).join('')||'<div class="empty">Записей пока нет.</div>'}
 function createWorld(){
@@ -202,8 +204,11 @@ function applyAIResponse(){
 $('startGame').addEventListener('click',()=>{
   const a=$('country1').value,b=$('country2').value;if(a===b){toast('Выберите две разные страны.');return}
   state={date:new Date(Date.UTC(2014,0,1)),countries:[a,b],nations:{},orders:[],days:1,log:[],selectedCountry:null};
-  createWorld();$('setup').hidden=true;$('game').hidden=false;requestLandscape();addLog(`Партия создана. ${a} и ${b} выбраны игроками. Остальные государства управляются мировой симуляцией.`);render();window.scrollTo(0,0);
+  createWorld();$('setup').hidden=true;$('game').hidden=false;closeDrawers();requestLandscape();addLog(`Партия создана. ${a} и ${b} выбраны игроками. Остальные государства управляются мировой симуляцией.`);render();window.scrollTo(0,0);
 });
+document.querySelectorAll('.nav-button[data-drawer]').forEach(btn=>btn.addEventListener('click',()=>{const target=$(btn.dataset.drawer);if(target&&!target.hidden)closeDrawers();else openDrawer(btn.dataset.drawer)}));
+$('closeDrawer').addEventListener('click',closeDrawers);
+$('saveGameNav').addEventListener('click',()=>$('saveGame').click());
 $('militaryCountry').addEventListener('change',renderMilitaryStats);
 $('toggleGlobalStats').addEventListener('click',()=>{const panel=$('globalStatsPanel');panel.hidden=!panel.hidden;$('toggleGlobalStats').textContent=panel.hidden?'Показать глобальную статистику':'Скрыть глобальную статистику';});
 $('resetGame').addEventListener('click',()=>{if(confirm('Начать новую партию? Текущее сохранение останется, если вы его сохраняли.')){$('game').hidden=true;$('setup').hidden=false;document.body.classList.remove('game-active');try{screen.orientation?.unlock?.()}catch(error){}}});
@@ -235,7 +240,7 @@ window.addEventListener('load',()=>{
           if(!state.nations[name].militaryStats)state.nations[name].militaryStats=buildMilitaryStats(state.nations[name]);
         }
       });
-      $('setup').hidden=true;$('game').hidden=false;requestLandscape();render();toast('Найдено сохранение партии.');
+      $('setup').hidden=true;$('game').hidden=false;closeDrawers();requestLandscape();render();toast('Найдено сохранение партии.');
     }
   }catch(e){console.warn('Не удалось загрузить сохранение',e)}
 });

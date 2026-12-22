@@ -65,3 +65,29 @@ main{max-width:none;margin:14px auto;padding:0 14px}#game{display:grid;grid-temp
 @media (orientation:portrait) and (max-width:1000px){body.game-active{overflow:hidden}body.game-active .rotate-notice{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:30px;text-align:center;background:#081321;color:#edf4fb}body.game-active .rotate-notice strong{font-size:22px}body.game-active .rotate-notice span{color:#91a5bb;font-size:13px}.rotate-symbol{font-size:46px;color:#e0c17b;transform:rotate(90deg)}}
 @media (orientation:landscape) and (max-width:900px){.topbar{height:58px;padding:5px 10px;gap:9px}.brand-mark{width:32px;height:32px}.brand{font-size:13px;letter-spacing:1px}.eyebrow{font-size:8px}.hud-date{padding:0 9px}.top-date{font-size:14px}.hud-metric{min-width:76px;padding:4px 7px}.hud-metric span{font-size:7px}.hud-metric b{font-size:10px}main{padding:0 9px;margin:9px auto}#game{grid-template-columns:minmax(0,1fr) minmax(250px,300px);gap:0 9px}.panel{padding:11px;margin-bottom:9px}.map-panel .world-map{height:calc(100vh - 210px);min-height:230px}.hero .game-date{font-size:22px}}
 @media (max-width:600px) and (orientation:portrait){.topbar{height:60px}.hud-metrics{display:none}.hud-date{margin-left:auto}.map-panel .world-map{height:360px}}
+
+
+/* WORLD ORDER 0.9 — fullscreen strategic map with HOI4-inspired navigation */
+body.game-active{height:100dvh;min-height:100dvh;overflow:hidden;background:#07111d}
+body.game-active .topbar{position:fixed;z-index:1200;inset:0 0 auto;height:62px;padding:5px 16px;max-width:none}
+body.game-active main{position:fixed;inset:62px 0 0;margin:0;padding:0;max-width:none;overflow:hidden}
+body.game-active #game{position:absolute;inset:0;display:block!important;overflow:hidden}
+body.game-active #game>.hero,body.game-active #game>.stats-grid{display:none!important}
+body.game-active #mapPanel{position:absolute;inset:0;margin:0;padding:0;border:0;border-radius:0;background:#081522;box-shadow:none;overflow:hidden;z-index:1}
+body.game-active #mapPanel>.section-heading,body.game-active #mapPanel>.map-toolbar{display:none!important}
+body.game-active #mapPanel .world-map{position:absolute;inset:0;width:100%;height:100%!important;min-height:0!important;max-height:none!important;border:0;border-radius:0}
+body.game-active #mapPanel .leaflet-container{height:100%;width:100%}
+body.game-active #mapPanel .map-country-info{position:absolute;z-index:650;left:82px;bottom:62px;width:min(560px,calc(100% - 100px));margin:0;padding:12px 14px;background:#0a1725ed;border:1px solid #49627a;box-shadow:0 10px 35px #0008;backdrop-filter:blur(10px)}
+body.game-active .game-nav{position:fixed;z-index:1400;left:10px;top:76px;bottom:58px;width:62px;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px 6px;background:#0a1725eF;border:1px solid #314960;border-radius:12px;box-shadow:0 10px 30px #0008;backdrop-filter:blur(12px)}
+.game-nav{display:none}.nav-caption{font-size:7px;letter-spacing:.8px;color:#7792aa;text-align:center;padding:2px 0 5px;font-weight:800}.nav-button{min-height:53px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid transparent;border-radius:8px;background:transparent;color:#a8bed1;cursor:pointer}.nav-button>span{font-size:21px;line-height:1.1;color:#c5d9e9}.nav-button small{font-size:8px;line-height:1.1;color:#9bb0c4}.nav-button.active{background:linear-gradient(145deg,#244765,#142c43);border-color:#527895;color:#fff}.nav-button.active>span{color:#f0d18a}.nav-button:hover{background:#1b344c}.nav-spacer{flex:1}.save-nav{border-top:1px solid #2b4055;border-radius:0 0 8px 8px}
+body.game-active .map-bottom-hud{position:fixed;z-index:1300;left:82px;right:12px;bottom:8px;height:40px;display:flex;align-items:center;gap:14px;padding:0 12px;background:#0a1725eF;border:1px solid #314960;border-radius:9px;box-shadow:0 8px 25px #0007;backdrop-filter:blur(10px)}
+.map-bottom-hud{display:none}.map-hud-title{font-size:10px;letter-spacing:1px;font-weight:900;color:#e4c47d}.map-hud-hint{font-size:10px;color:#91a9bd}.close-drawer{margin-left:auto;border:1px solid #526b82;border-radius:6px;padding:5px 9px;background:#1a3045;color:#dceaf5;font-size:10px}
+body.game-active .game-drawer:not([hidden]){display:block;position:fixed;z-index:1350;top:76px;right:12px;bottom:58px;width:min(420px,calc(100vw - 92px));max-height:none;overflow:auto;margin:0;padding:17px;background:#0b1929f2;border:1px solid #405a72;border-radius:13px;box-shadow:0 16px 50px #000a;backdrop-filter:blur(16px)}
+body.game-active .game-drawer[hidden]{display:none!important}
+body.game-active .game-drawer .section-heading{position:sticky;top:-17px;z-index:2;padding:10px 0;background:#0b1929f2}
+body.game-active .game-drawer .military-categories{grid-template-columns:1fr}
+body.game-active .game-drawer .military-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.game-active .save-button{display:none!important}
+body.game-active footer{display:none}
+@media (orientation:landscape) and (max-height:520px){body.game-active .topbar{height:52px;padding:3px 9px}.brand-mark{width:30px;height:30px}.brand{font-size:12px}.eyebrow{font-size:7px}.hud-date{padding:0 8px}.top-date{font-size:13px}.hud-metric{min-width:70px;padding:3px 6px}.hud-metric span{font-size:6px}.hud-metric b{font-size:9px}body.game-active main{top:52px}body.game-active .game-nav{top:60px;bottom:54px;width:55px;gap:3px;padding:5px 4px}.nav-button{min-height:43px}.nav-button>span{font-size:18px}body.game-active .game-drawer:not([hidden]){top:60px;bottom:54px;width:min(370px,calc(100vw - 75px))}body.game-active .map-bottom-hud{left:72px;bottom:5px;height:35px}}
+@media (orientation:portrait) and (max-width:1000px){body.game-active main{inset:0}body.game-active .topbar{display:none}}
