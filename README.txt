@@ -1,32 +1,19 @@
-WORLD ORDER 0.7 — DARK POLITICAL MAP & MILITARY STATISTICS
+WORLD ORDER 0.8 — GRAND STRATEGY INTERFACE
 
-Files: index.html, app.js, style.css, sw.js, manifest.webmanifest
-Version label: 0.7.
+Что изменено:
+- Игровой экран переведён в горизонтальную ориентацию.
+- Карта занимает почти весь экран; подписи географических объектов включены через картографический слой с названиями.
+- Добавлены режимы карты: политический, физический, экономический, промышленность и стабильность. Экономические тематические заливки пока отображают данные только для стран из текущего игрового набора.
+- Разделы открываются поверх карты через боковое меню.
+- Игровое время стало непрерывным: пауза и три скорости. Один игровой день проходит примерно за 9 секунд на скорости 1.
+- Удалено пошаговое управление временем.
+- Верхняя панель показывает бюджет, ВВП и стабильность выбранного государства игрока.
+- Сохранены существующие приказы, военная статистика, журнал и локальные сохранения.
 
-Changes:
-- Uses the CARTO dark map without place-name labels to keep the map clean.
-- Country information stays hidden until a supported country is clicked.
-- Adds a separate button for global economic statistics.
-- Adds a dedicated military-statistics dashboard with a country selector.
-- Shows personnel by service and reserve, armored vehicles, artillery, aircraft, navy vessels, air defense, and logistics categories.
-- The military dashboard uses a responsive dark command-center design with compact cards and category panels.
-- Existing saved games are migrated by adding the new military-statistics data when loaded.
-- Keeps orders, manual ChatGPT JSON exchange, calendar, and local saves.
+Ограничения этой версии:
+- В текущем прототипе остаётся 12 государств с игровыми условными показателями.
+- Географические подписи зависят от загрузки внешних картографических тайлов и интернета.
+- Полноценные климатические, ресурсные, религиозные и другие специализированные слои требуют отдельных наборов геоданных и будут добавляться отдельно.
+- Непрерывное время пока локальное; синхронизации мультиплеера ещё нет.
 
-Important: military figures are illustrative gameplay estimates generated from the existing country balance values. They are not verified real-world inventories or personnel counts. The interactive map and country boundaries require an internet connection.
-
-To update the website, replace the matching project files, commit/push, and wait for deployment. To update the installed Android app, rebuild the APK with the existing GitHub Actions workflow and install the new APK over the previous version.
-
-
-WORLD ORDER 0.9 — ГОРИЗОНТАЛЬНЫЙ ИНТЕРФЕЙС
-- Игра рассчитана на горизонтальную ориентацию экрана (landscape).
-- Для установленного PWA задана ориентация landscape; при запуске партия также запрашивает блокировку ориентации, если устройство и браузер поддерживают её.
-- В портретной ориентации показывается подсказка повернуть устройство.
-- Добавлена верхняя панель показателей выбранного государства игрока №1: бюджет, ВВП, промышленность и стабильность.
-- На широком экране карта располагается в центральной/левой области, панели управления и статистики — справа.
-- Сохранены игровые системы версии 0.7: карта, выбор стран, симуляция, приказы, военная сводка, календарь и локальные сохранения.
-
-Обновление: замените файлы проекта содержимым архива WORLD_ORDER_0.9_LANDSCAPE.zip и опубликуйте обновление. Для установленного приложения обновите сборку APK через прежний GitHub Actions workflow.
-
-
-Версия 0.9: полноэкранная стратегическая карта. Навигация по разделам открывает боковые панели поверх карты; кнопка сохранения доступна в левом меню.
+Установка: замените файлы проекта, обновите публикацию сайта и пересоберите APK через существующий GitHub Actions workflow. При проблеме со старым кэшем закройте приложение и откройте его заново.

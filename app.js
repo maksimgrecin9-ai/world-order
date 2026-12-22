@@ -35,13 +35,11 @@ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const fmt=d=>`${String(d.getUTCDate()).padStart(2,'0')}.${String(d.getUTCMonth()+1).padStart(2,'0')}.${d.getUTCFullYear()}`;
 const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state={date:new Date(Date.UTC(2014,0,1)),countries:[],nations:{},orders:[],days:1,log:[],selectedCountry:null};
-let worldMap=null,worldLayer=null,mapReady=false;
+let worldMap=null,worldLayer=null,mapReady=false,gameSpeed=0,lastTick=0,clockTimer=null;
 const ISO_TO_COUNTRY={RUS:'Россия',USA:'США',CHN:'Китай',DEU:'Германия',FRA:'Франция',GBR:'Великобритания',UKR:'Украина',JPN:'Япония',IND:'Индия',BRA:'Бразилия',TUR:'Турция',POL:'Польша'};
 const COUNTRY_TO_ISO=Object.fromEntries(Object.entries(ISO_TO_COUNTRY).map(([iso,name])=>[name,iso]));
 
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2500)}
-function openDrawer(id){document.querySelectorAll('.game-drawer').forEach(el=>el.hidden=el.id!==id);document.querySelectorAll('.nav-button[data-drawer]').forEach(btn=>btn.classList.toggle('active',btn.dataset.drawer===id));const close=$('closeDrawer');if(close)close.hidden=false;setTimeout(()=>worldMap?.invalidateSize(),100)}
-function closeDrawers(){document.querySelectorAll('.game-drawer').forEach(el=>el.hidden=true);document.querySelectorAll('.nav-button[data-drawer]').forEach(btn=>btn.classList.remove('active'));const close=$('closeDrawer');if(close)close.hidden=true;setTimeout(()=>worldMap?.invalidateSize(),100)}
 function addLog(message){state.log.unshift({date:fmt(state.date),message});state.log=state.log.slice(0,150);renderLog()}
 function renderLog(){$('log').innerHTML=state.log.map(x=>`<div class="log-item"><b>${escapeHtml(x.date)}</b><span>${escapeHtml(x.message)}</span></div>`).join('')||'<div class="empty">Записей пока нет.</div>'}
 function createWorld(){
@@ -72,7 +70,7 @@ function renderSelectedCountry(){
 async function initWorldMap(){
   const el=$('worldMap');if(!el||worldMap||!window.L)return;
   worldMap=L.map(el,{worldCopyJump:true,minZoom:1,maxZoom:7,zoomControl:true,attributionControl:true}).setView([22,8],2);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(worldMap);
+  window.baseMapLayer=L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(worldMap);
   try{
     const response=await fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson');
     if(!response.ok)throw new Error('Не удалось загрузить границы стран');
@@ -105,20 +103,6 @@ function renderMilitaryStats(){
     return `<article class="military-category"><div class="military-category-head"><span class="military-category-icon">${group.icon}</span><b>${group.title}</b></div><div class="military-category-list">${group.items.map(([label,key])=>`<div class="military-row"><span>${label}</span><b>${(Number(source[key])||0).toLocaleString('ru-RU')}</b></div>`).join('')}</div></article>`;
   }).join('');
 }
-
-function renderHud(){
-  const name=state.countries[0],n=name?state.nations[name]:null;
-  const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
-  if(!n){set('hudBudget','—');set('hudGdp','—');set('hudIndustry','—');set('hudStability','—');return;}
-  set('hudBudget',`${Number(n.budget).toLocaleString('ru-RU')} млрд $`);
-  set('hudGdp',`${Number(n.gdp).toLocaleString('ru-RU')} млрд $`);
-  set('hudIndustry',`${n.industry}/100`);
-  set('hudStability',`${n.stability}/100`);
-}
-function requestLandscape(){
-  document.body.classList.add('game-active');
-  try{if(screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(error){}
-}
 function renderDashboard(){
   const nations=Object.values(state.nations);
   const sum=key=>nations.reduce((total,n)=>total+(Number(n[key])||0),0);
@@ -130,10 +114,9 @@ function renderOrders(){
 }
 function render(){
   const d=fmt(state.date);$('topDate').textContent=d;$('gameDate').textContent=d;
-  renderHud();
+  const mainNation=state.nations[state.countries[0]];if(mainNation){$('topBudget').textContent=`${mainNation.budget.toLocaleString('ru-RU')} млрд`; $('topGDP').textContent=`${mainNation.gdp.toLocaleString('ru-RU')} млрд`; $('topStability').textContent=`${mainNation.stability}%`;}
   $('p1Name').textContent=state.countries[0];$('p2Name').textContent=state.countries[1];
   $('orderCountry').innerHTML=state.countries.map(c=>`<option>${escapeHtml(c)}</option>`).join('');
-  $('timePreview').textContent=`Следующая дата: ${fmt(new Date(state.date.getTime()+state.days*86400000))}`;
   renderDashboard();renderMilitaryStats();renderOrders();renderLog();renderSelectedCountry();if(!worldMap&&window.L)initWorldMap();else if(worldLayer)worldLayer.setStyle(countryStyle);
 }
 function processPlayerOrder(country,text){
@@ -142,7 +125,7 @@ function processPlayerOrder(country,text){
   else if(/образован|школ|университет|наук|исследован/.test(t)){n.budget=Math.max(0,n.budget-2);n.stability=clamp(n.stability+1,0,100);n.industry=clamp(n.industry+1,0,100);result='Локальная модель: инвестиции в образование и науку, бюджет −2 млрд $, стабильность и промышленность +1.'}
   else if(/торгов|соглашен|экспорт|импорт/.test(t)){n.gdp+=Math.max(1,Math.round(n.gdp*.003));n.budget+=1;result='Локальная модель: торговая инициатива, ВВП и бюджет немного увеличены.'}
   else if(/налог|бюджет|расход|финансирован/.test(t)){n.budget=Math.max(0,n.budget-2);n.stability=clamp(n.stability+1,0,100);result='Локальная модель: бюджетное решение, расходы −2 млрд $, стабильность +1.'}
-  else if(/арм|оборон|безопасност|военн/.test(t)){n.budget=Math.max(0,n.budget-2);n.military=clamp(n.military+1,0,100);result='Локальная модель: оборонная программа, бюджет −2 млрд $, военный потенциал +1.'}
+  else if(/арм|оборон|безопасност|военн/.test(t)){n.budget=Math.max(0,n.budget-2);n.military=clamp(n.military+1,0,100);result='Локальная модель: оборонная программа, бюджет −2 млрд $, военная готовность +1.'}
   else if(/переговор|дипломат|посол|отношен/.test(t)){n.stability=clamp(n.stability+1,0,100);result='Локальная модель: дипломатическая инициатива, стабильность +1.'}
   addLog(`${country}: ${result}`);return result;
 }
@@ -204,14 +187,11 @@ function applyAIResponse(){
 $('startGame').addEventListener('click',()=>{
   const a=$('country1').value,b=$('country2').value;if(a===b){toast('Выберите две разные страны.');return}
   state={date:new Date(Date.UTC(2014,0,1)),countries:[a,b],nations:{},orders:[],days:1,log:[],selectedCountry:null};
-  createWorld();$('setup').hidden=true;$('game').hidden=false;closeDrawers();requestLandscape();addLog(`Партия создана. ${a} и ${b} выбраны игроками. Остальные государства управляются мировой симуляцией.`);render();window.scrollTo(0,0);
+  createWorld();gameSpeed=0;document.querySelectorAll('.speed-button').forEach(b=>b.classList.toggle('active',b.dataset.speed==='0'));$('clockState').textContent='ПАУЗА';$('setup').hidden=true;$('game').hidden=false;addLog(`Партия создана. ${a} и ${b} выбраны игроками. Остальные государства управляются мировой симуляцией.`);render();window.scrollTo(0,0);
 });
-document.querySelectorAll('.nav-button[data-drawer]').forEach(btn=>btn.addEventListener('click',()=>{const target=$(btn.dataset.drawer);if(target&&!target.hidden)closeDrawers();else openDrawer(btn.dataset.drawer)}));
-$('closeDrawer').addEventListener('click',closeDrawers);
-$('saveGameNav').addEventListener('click',()=>$('saveGame').click());
 $('militaryCountry').addEventListener('change',renderMilitaryStats);
 $('toggleGlobalStats').addEventListener('click',()=>{const panel=$('globalStatsPanel');panel.hidden=!panel.hidden;$('toggleGlobalStats').textContent=panel.hidden?'Показать глобальную статистику':'Скрыть глобальную статистику';});
-$('resetGame').addEventListener('click',()=>{if(confirm('Начать новую партию? Текущее сохранение останется, если вы его сохраняли.')){$('game').hidden=true;$('setup').hidden=false;document.body.classList.remove('game-active');try{screen.orientation?.unlock?.()}catch(error){}}});
+$('resetGame').addEventListener('click',()=>{if(confirm('Начать новую партию? Текущее сохранение останется, если вы его сохраняли.')){$('game').hidden=true;$('setup').hidden=false}});
 $('addOrder').addEventListener('click',()=>{
   const text=$('orderText').value.trim();if(!text){toast('Сначала напишите приказ.');return}
   const country=$('orderCountry').value,result=processPlayerOrder(country,text);
@@ -220,12 +200,11 @@ $('addOrder').addEventListener('click',()=>{
 $('makeAIRequest').addEventListener('click',()=>{if(!state.countries.length){toast('Сначала начни партию.');return}$('aiRequest').value=makeAIRequest();$('aiRequest').focus();$('aiRequest').select();toast('Запрос сформирован. Скопируй его и отправь в ChatGPT.')});
 $('copyAIRequest').addEventListener('click',()=>{if(!$('aiRequest').value.trim())$('aiRequest').value=makeAIRequest();copyText($('aiRequest').value)});
 $('applyAIResponse').addEventListener('click',applyAIResponse);
-document.querySelectorAll('.time-option').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.time-option').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');state.days=Number(btn.dataset.days);render()}));
-$('advanceTime').addEventListener('click',()=>{
-  const oldMonth=state.date.getUTCMonth();state.date=new Date(state.date.getTime()+state.days*86400000);
-  const elapsedMonths=Math.max(1,Math.round((state.date.getTime()-Date.UTC(state.date.getUTCFullYear(),oldMonth,1))/2592000000));
-  runWorldAI(Math.min(3,elapsedMonths));addLog(`Игровое время продвинуто на ${state.days} дн. Сформируй запрос ИИ, чтобы получить более содержательный анализ хода.`);render();toast('Дата обновлена.');
-});
+$('mapMode').addEventListener('change',e=>{const mode=e.target.value;if(window.baseMapLayer&&worldMap){worldMap.removeLayer(window.baseMapLayer);const urls={political:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',physical:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',economic:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',industry:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',stability:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'};window.baseMapLayer=L.tileLayer(urls[mode],{subdomains:'abcd',maxZoom:19,attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(worldMap);worldLayer?.setStyle(feature=>{const iso=countryIso(feature),name=ISO_TO_COUNTRY[iso],n=name&&state.nations[name];if(mode==='economic'&&n)return {...countryStyle(feature),fillColor:n.gdp>3000?'#3e9b86':n.gdp>1000?'#8a9b48':'#9b7442'};if(mode==='industry'&&n)return {...countryStyle(feature),fillColor:n.industry>75?'#3c9c8b':n.industry>55?'#8c9d4c':'#a36d42'};if(mode==='stability'&&n)return {...countryStyle(feature),fillColor:n.stability>75?'#3c9c8b':n.stability>55?'#8c9d4c':'#a34c48'};return countryStyle(feature)});}});
+document.querySelectorAll('.game-nav [data-open]').forEach(btn=>btn.addEventListener('click',()=>{const target=btn.dataset.open;document.querySelectorAll('.drawer-panel').forEach(p=>p.classList.toggle('open',p.dataset.drawer===target&&!p.classList.contains('open')));if(worldMap)setTimeout(()=>worldMap.invalidateSize(),120)}));
+document.querySelectorAll('.speed-button').forEach(btn=>btn.addEventListener('click',()=>{gameSpeed=Number(btn.dataset.speed);document.querySelectorAll('.speed-button').forEach(b=>b.classList.toggle('active',b===btn));$('clockState').textContent=gameSpeed?'СКОРОСТЬ '+gameSpeed:'ПАУЗА';lastTick=performance.now()}));
+
+clockTimer=setInterval(()=>{if(!gameSpeed||!state.countries.length)return;const now=performance.now();if(!lastTick)lastTick=now;const elapsed=now-lastTick;lastTick=now;const dayMs=9000/gameSpeed;state._timeRemainder=(state._timeRemainder||0)+elapsed;if(state._timeRemainder>=dayMs){const days=Math.floor(state._timeRemainder/dayMs);state._timeRemainder%=dayMs;state.date=new Date(state.date.getTime()+days*86400000);if(state.date.getUTCDate()===1)runWorldAI(1);render();}} ,250);
 $('saveGame').addEventListener('click',()=>{localStorage.setItem('worldOrderSave',JSON.stringify({...state,date:state.date.toISOString()}));toast('Партия сохранена на этом устройстве.')});
 window.addEventListener('load',()=>{
   const saved=localStorage.getItem('worldOrderSave');
@@ -240,9 +219,8 @@ window.addEventListener('load',()=>{
           if(!state.nations[name].militaryStats)state.nations[name].militaryStats=buildMilitaryStats(state.nations[name]);
         }
       });
-      $('setup').hidden=true;$('game').hidden=false;closeDrawers();requestLandscape();render();toast('Найдено сохранение партии.');
+      $('setup').hidden=true;$('game').hidden=false;render();toast('Найдено сохранение партии.');
     }
   }catch(e){console.warn('Не удалось загрузить сохранение',e)}
 });
-window.addEventListener('resize',()=>{if(worldMap)setTimeout(()=>worldMap.invalidateSize(),120)});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
